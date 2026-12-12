@@ -764,13 +764,13 @@ const CATALOGUE: Tool[] = [
   {
     id: 'qr-code',
     name: 'QR Code Generator',
-    tagline: 'Make a static QR code that never expires.',
+    tagline: 'Branded QR codes with your logo, scan-tested.',
     description:
-      'Generate QR codes for links, text, Wi-Fi networks, email and phone numbers, with your own colors and size. Download as PNG or SVG.',
+      'Generate QR codes for links, text, Wi-Fi, email and phone numbers. Add your logo or name, a label, custom colours and dot styles. PNG or SVG.',
     category: 'generator',
     group: 'Codes',
     icon: QrCode,
-    keywords: ['qr', 'qr code', 'barcode', 'wifi', 'link', 'svg'],
+    keywords: ['qr', 'qr code', 'barcode', 'wifi', 'link', 'svg', 'logo', 'branded', 'custom'],
     isNew: true,
     isPopular: true,
   },

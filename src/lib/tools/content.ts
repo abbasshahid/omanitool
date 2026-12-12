@@ -945,13 +945,13 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
     ],
   },
   'qr-code': {
-    title: 'QR Code Generator — free static QR codes, PNG or SVG | OmniTool',
+    title: 'QR Code Generator with logo — free static QR codes | OmniTool',
     description:
-      'Create QR codes for links, text, Wi-Fi, email and phone numbers, with your own colours. Static codes that never expire. Download PNG or SVG.',
+      'Make QR codes with your logo or company name, custom colours, dot styles and a label. Each design is scan-tested. Static, never expire. PNG or SVG.',
     steps: [
-      'Choose what the code should contain: a link, text, Wi-Fi login, email or phone number.',
-      'Fill in the details and adjust the colours, size and error correction while the preview updates.',
-      'Download the code as a PNG image or as an SVG for print.',
+      'Choose what the code should contain: a link, text, Wi-Fi login, email or phone number, and fill in the details.',
+      'Style it: pick dot and corner shapes and colours, add your logo or a short name in the middle, and a label such as your company name underneath.',
+      'Check that the scan test passes, then download a PNG or an SVG for print.',
     ],
     faq: [
       {
@@ -965,9 +965,14 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
           'No. Scan tracking needs a redirect link run by a service, which is exactly what static codes avoid. If you need statistics, encode a link to your own website that has analytics.',
       },
       {
+        question: 'Will adding a logo stop the code from scanning?',
+        answer:
+          'Not if it is kept small enough. A QR code stores its content with built-in redundancy, so part of it can be covered. When you add a logo or text the tool switches to the highest error correction level, which tolerates about 30% damage, and the logo size is capped. Every design is also decoded automatically in your browser, and you are told if the scan test fails.',
+      },
+      {
         question: 'Why won’t my coloured QR code scan?',
         answer:
-          'Scanners need strong contrast and a dark code on a light background. The tool warns you when the contrast is low or the colours are inverted. Test the code with a couple of phones before printing.',
+          'Scanners need strong contrast and a dark code on a light background. The tool warns you when the contrast is low or the colours are inverted, and the scan test catches most other problems. Still test the printed code with a couple of phones before ordering a print run.',
       },
       {
         question: 'Is my Wi-Fi password sent anywhere?',

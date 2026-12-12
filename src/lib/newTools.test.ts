@@ -6,6 +6,7 @@ import { buildQrPayload, contrastRatio, escapeWifi, type QrFields } from './qr';
 import { sniffImage, stripJpegMetadata, stripPngMetadata } from './image/metadata';
 import { isHeic, outputName } from './image/convert';
 import { assemblePdf } from './pdf/rasterize';
+import { alignmentCenters, buildScene, centerBox, qrMatrix, sceneToSvg, type QrDesign } from './qrDesign';
 
 // ------------------------------------------------------------------ JWT
 const b64url = (value: object | string) =>
@@ -177,5 +178,99 @@ describe('assemblePdf (redaction and strong compression)', () => {
     expect(Buffer.from(out).includes('CONFIDENTIAL')).toBe(false);
     // Document metadata from the source is not carried over.
     expect((await PDFDocument.load(out)).getTitle()).toBeUndefined();
+  });
+});
+
+// ------------------------------------------------------------ QR design
+
+const baseDesign: QrDesign = {
+  foreground: '#000000',
+  background: '#ffffff',
+  eyeColor: '#000000',
+  transparent: false,
+  moduleStyle: 'square',
+  eyeStyle: 'square',
+  margin: 4,
+  center: null,
+  centerScale: 0.22,
+  caption: null,
+};
+
+describe('styled QR scenes', () => {
+  const matrix = qrMatrix('https://example.com/menu', 'H');
+  const count = (path: string) => (path.match(/M/g) ?? []).length;
+
+  it('places alignment patterns where ISO/IEC 18004 Annex E puts them', () => {
+    expect(alignmentCenters(21)).toEqual([]); // version 1
+    expect(alignmentCenters(25)).toEqual([[18, 18]]); // version 2
+    const v7 = alignmentCenters(45); // version 7: rows/cols 6, 22, 38
+    expect(v7).toHaveLength(6);
+    expect(v7).toEqual(expect.arrayContaining([[6, 22], [22, 6], [22, 22], [22, 38], [38, 22], [38, 38]]));
+    expect(alignmentCenters(177)).toHaveLength(46); // version 40
+    // Every alignment centre is dark in a real code.
+    for (const [r, c] of alignmentCenters(matrix.size)) expect(matrix.dark(r, c)).toBe(true);
+  });
+
+  it('keeps the centre badge on the module grid and within bounds', () => {
+    for (const size of [21, 25, 29, 33, 57]) {
+      for (const scale of [0.1, 0.22, 0.3, 0.9]) {
+        const box = centerBox(size, scale);
+        expect(Number.isInteger(box.start)).toBe(true);
+        expect(box.start * 2 + box.side).toBe(size);
+        expect(box.side).toBeLessThanOrEqual(Math.round(size * 0.3) + 1);
+      }
+    }
+  });
+
+  it('draws one square per dark data module, and clears the ones under a badge', () => {
+    const plain = buildScene(matrix, baseDesign);
+    const n = matrix.size;
+    let dark = 0;
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++) {
+        const finder = (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+        const align = alignmentCenters(n).some(([ar, ac]) => Math.abs(r - ar) <= 2 && Math.abs(c - ac) <= 2);
+        if (matrix.dark(r, c) && !finder && !align) dark++;
+      }
+    expect(count(plain.modules)).toBe(dark);
+    expect(plain.width).toBe(n + 8);
+    expect(plain.height).toBe(n + 8);
+
+    const withText = buildScene(matrix, { ...baseDesign, center: { kind: 'text', text: 'ACME' } });
+    expect(count(withText.modules)).toBeLessThan(dark);
+    expect(withText.plate).toBeDefined();
+    expect(withText.centerText?.text).toBe('ACME');
+  });
+
+  it('fits a wide logo inside the badge without distorting it', () => {
+    const scene = buildScene(matrix, { ...baseDesign, center: { kind: 'logo', href: 'data:image/png;base64,AA==', aspect: 3 } });
+    expect(scene.logo!.width / scene.logo!.height).toBeCloseTo(3, 5);
+    expect(scene.logo!.width).toBeLessThanOrEqual(scene.plate!.size);
+  });
+
+  it('adds space for a caption, and a frame for the banner style', () => {
+    const plain = buildScene(matrix, { ...baseDesign, caption: { text: 'Scan me', style: 'plain' } });
+    expect(plain.height).toBeGreaterThan(plain.width);
+    expect(plain.border).toBeUndefined();
+    const banner = buildScene(matrix, { ...baseDesign, caption: { text: 'Scan me', style: 'banner' } });
+    expect(banner.border).toBeDefined();
+    expect(banner.caption!.onBand).toBe(true);
+  });
+
+  it('writes valid, escaped SVG for every style', () => {
+    for (const moduleStyle of ['square', 'rounded', 'dots'] as const) {
+      for (const eyeStyle of ['square', 'rounded', 'circle'] as const) {
+        const design = { ...baseDesign, moduleStyle, eyeStyle, caption: { text: 'Tom & Jerry <Café>', style: 'banner' as const } };
+        const svg = sceneToSvg(buildScene(matrix, design), design, 512);
+        expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 \d+/);
+        expect(svg).toContain('Tom &amp; Jerry &lt;Café&gt;');
+        expect(svg).not.toMatch(/NaN|undefined/);
+      }
+    }
+  });
+
+  it('leaves the background out when transparent', () => {
+    const design = { ...baseDesign, transparent: true };
+    expect(sceneToSvg(buildScene(matrix, design), design)).not.toContain('fill="#ffffff"');
   });
 });
