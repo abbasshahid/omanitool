@@ -15,6 +15,7 @@ import {
   Combine,
   Crop,
   Download,
+  EyeOff,
   Droplets,
   Eraser,
   FileCode,
@@ -45,6 +46,7 @@ import {
   ScanText,
   Sheet,
   Shuffle,
+  Smartphone,
   SplitSquareHorizontal,
   Table,
   Type,
@@ -204,7 +206,7 @@ const CATALOGUE: Tool[] = [
     name: 'Compress PDF',
     tagline: 'Make a PDF smaller.',
     description:
-      'Shrink a PDF losslessly by packing its objects into compressed streams and dropping unused data. Shows the real before-and-after size.',
+      'Shrink a PDF losslessly, or use strong mode to turn pages into compressed images for scans and image-heavy files. Shows the real before-and-after size.',
     category: 'pdf',
     group: 'Optimize',
     icon: Archive,
@@ -308,9 +310,9 @@ const CATALOGUE: Tool[] = [
   {
     id: 'pdf-to-jpg',
     name: 'PDF to JPG',
-    tagline: 'Save PDF pages as images.',
+    tagline: 'Save PDF pages as JPG or PNG images.',
     description:
-      'Render every page of a PDF as a JPG image at twice the screen resolution, and download them one by one or together as a ZIP.',
+      'Render every page of a PDF as a JPG or PNG image at 96, 150 or 300 DPI, and download them one by one or together as a ZIP.',
     category: 'pdf',
     group: 'Convert from PDF',
     icon: FileImage,
@@ -420,21 +422,44 @@ const CATALOGUE: Tool[] = [
     icon: PenTool,
     keywords: ['sign', 'signature', 'esign', 'initial', 'autograph'],
   },
+  {
+    id: 'redact-pdf',
+    name: 'Redact PDF',
+    tagline: 'Permanently black out sensitive content.',
+    description:
+      'Draw boxes over names, numbers or signatures. Redacted pages are rebuilt as images, so the hidden text is removed from the file, not just covered.',
+    category: 'pdf',
+    group: 'Security',
+    icon: EyeOff,
+    keywords: ['redact', 'black out', 'censor', 'hide', 'remove text', 'anonymize', 'privacy'],
+    isNew: true,
+  },
 
   // ------------------------------------------------------------------------ Image
   {
     id: 'image-converter',
-    status: 'planned',
     name: 'Image Converter',
     tagline: 'Convert between PNG, JPG, WebP and AVIF.',
     description:
-      'Change image formats in bulk, set quality, and download everything as a ZIP. Supports PNG, JPG, WebP and AVIF.',
+      'Change image formats in bulk, set quality, and download everything as a ZIP. Writes PNG, JPG and WebP, plus AVIF in browsers that can encode it.',
     category: 'image',
     group: 'Convert',
     icon: ArrowLeftRight,
     keywords: ['convert', 'png', 'jpg', 'jpeg', 'webp', 'avif', 'format'],
     isNew: true,
     isPopular: true,
+  },
+  {
+    id: 'heic-to-jpg',
+    name: 'HEIC to JPG',
+    tagline: 'Open iPhone photos anywhere.',
+    description:
+      'Convert HEIC and HEIF photos from an iPhone or iPad to JPG or PNG in bulk, so they open on Windows, Android and the web.',
+    category: 'image',
+    group: 'Convert',
+    icon: Smartphone,
+    keywords: ['heic', 'heif', 'iphone', 'ios', 'jpg', 'convert', 'photo'],
+    isNew: true,
   },
   {
     id: 'image-resizer',
@@ -486,8 +511,7 @@ const CATALOGUE: Tool[] = [
   },
   {
     id: 'exif-viewer',
-    status: 'planned',
-    name: 'EXIF Viewer & Stripper',
+    name: 'EXIF Viewer & Remover',
     tagline: 'See hidden photo metadata, then remove it.',
     description:
       'Photos carry camera settings, timestamps and often GPS coordinates. Read all of it, then download a copy with the metadata stripped.',
@@ -647,7 +671,6 @@ const CATALOGUE: Tool[] = [
   },
   {
     id: 'jwt-decoder',
-    status: 'planned',
     name: 'JWT Decoder',
     tagline: 'Read the claims inside a token.',
     description:
@@ -740,15 +763,14 @@ const CATALOGUE: Tool[] = [
   // -------------------------------------------------------------------- Generate
   {
     id: 'qr-code',
-    status: 'planned',
     name: 'QR Code Generator',
-    tagline: 'Make a QR code for anything.',
+    tagline: 'Make a static QR code that never expires.',
     description:
-      'Generate QR codes for links, text, Wi-Fi networks, contact cards and email, with your own colors and size.',
+      'Generate QR codes for links, text, Wi-Fi networks, email and phone numbers, with your own colors and size. Download as PNG or SVG.',
     category: 'generator',
     group: 'Codes',
     icon: QrCode,
-    keywords: ['qr', 'qr code', 'barcode', 'wifi', 'vcard', 'link'],
+    keywords: ['qr', 'qr code', 'barcode', 'wifi', 'link', 'svg'],
     isNew: true,
     isPopular: true,
   },

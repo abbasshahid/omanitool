@@ -10,9 +10,6 @@ const RETIRED_TOOLS: Record<string, string> = {
   'translate-pdf': '/tools/category/pdf',
   // PDF/A conformance cannot be verified in the browser.
   'pdf-to-pdfa': '/tools/compress-pdf',
-  // Drawing boxes over text leaves the text extractable; a fake redaction is
-  // more dangerous than none, so this points at a real removal tool instead.
-  'redact-pdf': '/tools/remove-pages',
   // PowerPoint rendering has no viable free client-side path.
   'pdf-to-powerpoint': '/tools/pdf-to-jpg',
   'powerpoint-to-pdf': '/tools/jpg-to-pdf',

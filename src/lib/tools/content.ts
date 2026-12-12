@@ -184,13 +184,13 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
 
   // ------------------------------------------------------------- PDF · Optimize
   'compress-pdf': {
-    title: 'Compress PDF — reduce PDF file size losslessly | OmniTool',
+    title: 'Compress PDF — reduce PDF file size in your browser | OmniTool',
     description:
-      'Shrink a PDF without losing quality by repacking its internal structure. See the real before-and-after size. Runs in your browser.',
+      'Shrink a PDF losslessly, or use strong mode to compress scans and image-heavy files much further. See the real before-and-after size.',
     steps: [
       'Add one or more PDFs.',
-      'Select Compress PDF.',
-      'Check the before-and-after size shown for each file, then download.',
+      'Choose Lossless to keep the file exactly as it looks, or Strong for the smallest file, and pick a size level.',
+      'Select Compress PDF, check the before-and-after size shown for each file, then download.',
     ],
     faq: [
       {
@@ -201,12 +201,17 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
       {
         question: 'Does compression reduce quality?',
         answer:
-          'No. This is lossless: objects are packed into compressed streams and unused data is dropped, but images are not re-encoded and text is not altered.',
+          'Lossless mode does not: objects are packed into compressed streams and unused data is dropped, but images are not re-encoded and text is not altered. Strong mode does: every page is re-drawn as a JPEG image at 150, 110 or 72 DPI, so fine detail softens.',
       },
       {
-        question: 'Why didn’t my scanned PDF get smaller?',
+        question: 'What does strong mode change besides the size?',
         answer:
-          'A scan is essentially a set of photos. Making it much smaller requires lowering the image quality, which this tool deliberately does not do.',
+          'Because pages become images, text can no longer be selected, searched or copied, and links, form fields, bookmarks and document properties are dropped. Use it for scans and files you only need to read or print, and keep the original if you need to edit it. If the result would not be smaller, you get the original back.',
+      },
+      {
+        question: 'Which mode should I use for a scanned PDF?',
+        answer:
+          'Strong. A scan is essentially a set of photos, which lossless repacking barely touches. Re-encoding the pages at a lower resolution is what makes scans much smaller.',
       },
       { question: 'Is the file uploaded?', answer: NOT_UPLOADED },
     ],
@@ -431,23 +436,24 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
 
   // ------------------------------------------------------- PDF · Convert from PDF
   'pdf-to-jpg': {
-    title: 'PDF to JPG — convert every PDF page to an image | OmniTool',
+    title: 'PDF to JPG or PNG — convert PDF pages to images | OmniTool',
     description:
-      'Turn each page of a PDF into a high-resolution JPG and download them one by one or as a ZIP. Free, and the PDF never leaves your device.',
+      'Turn each page of a PDF into a JPG or PNG at up to 300 DPI and download them one by one or as a ZIP. The PDF never leaves your device.',
     steps: [
       'Add a PDF.',
-      'Select Convert PDF to JPG; every page is rendered as an image.',
-      'Download single pages, or all of them together as a ZIP.',
+      'Choose JPG or PNG and a resolution: 96, 150 or 300 DPI.',
+      'Select Convert, then download single pages or all of them together as a ZIP.',
     ],
     faq: [
       {
         question: 'What resolution are the images?',
         answer:
-          'Pages are rendered at twice their on-screen size — about 144 DPI, or roughly 1190 × 1684 pixels for an A4 page — and saved as JPG at 90% quality.',
+          'You choose: 96, 150 or 300 DPI. An A4 page at 150 DPI is about 1240 × 1754 pixels; at 300 DPI it is about 2480 × 3508. JPGs are saved at 92% quality.',
       },
       {
-        question: 'Can I get PNG instead of JPG?',
-        answer: 'Not at the moment; the output is JPG.',
+        question: 'Should I pick JPG or PNG?',
+        answer:
+          'PNG is lossless, so text, line drawings and diagrams stay perfectly sharp, but files are larger. JPG is much smaller and is the better choice for scans and photos.',
       },
       {
         question: 'Is there a page limit?',
@@ -791,6 +797,182 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
         question: 'Am I allowed to download what it finds?',
         answer:
           'Finding a file does not grant you rights to it. Only download and reuse media you own or have permission to use.',
+      },
+    ],
+  },
+  // ------------------------------------------------------------ New in Dec 2026
+  'redact-pdf': {
+    title: 'Redact PDF — permanently black out text in a PDF | OmniTool',
+    description:
+      'Draw boxes over sensitive text and images. Redacted pages are rebuilt as images, so the hidden content is gone from the file, not just covered.',
+    steps: [
+      'Add a PDF; each page appears as a preview.',
+      'Drag a box over everything you want removed, or use Redact whole page. Select a box’s × to undo it.',
+      'Select Redact, then download the new PDF and check it before sharing.',
+    ],
+    faq: [
+      {
+        question: 'Is the redacted text really gone?',
+        answer:
+          'Yes. Every page with a box is re-drawn as an image with the black boxes painted into the pixels, and the PDF is rebuilt from scratch. The original text, fonts and objects on those pages are not in the new file, so they cannot be copied, searched or recovered by removing the box.',
+      },
+      {
+        question: 'What happens to the pages I did not redact?',
+        answer:
+          'They are copied unchanged, so their text stays selectable. Only the pages you put a box on become images, which means their remaining text can no longer be selected or searched either.',
+      },
+      {
+        question: 'Does it remove hidden data such as metadata?',
+        answer:
+          'Document properties (title, author and so on), bookmarks and attachments from the original are not carried over, because the output is a new document. Comments and form fields on unredacted pages are kept. The tool cannot find text for you: check every page, including headers and footers.',
+      },
+      { question: 'Is my PDF uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'image-converter': {
+    title: 'Image Converter — PNG, JPG, WebP and AVIF in bulk | OmniTool',
+    description:
+      'Convert images between PNG, JPG, WebP and AVIF in bulk, with adjustable quality and a ZIP download. Runs in your browser; nothing is uploaded.',
+    steps: [
+      'Add one or more images: JPG, PNG, WebP, GIF, BMP, AVIF or HEIC.',
+      'Choose the output format and, for JPG, WebP or AVIF, the quality.',
+      'Select Convert, then save each image or download them all as a ZIP.',
+    ],
+    faq: [
+      {
+        question: 'Why is AVIF marked as unsupported?',
+        answer:
+          'Converting relies on your browser’s own image encoder, and most browsers (including Chrome and Firefox at the time of writing) can display AVIF but cannot create it. The tool checks what your browser can actually write and only offers formats that work; Safari 17 and later can create AVIF.',
+      },
+      {
+        question: 'Will a transparent PNG stay transparent?',
+        answer:
+          'Yes for PNG, WebP and AVIF. JPG has no transparency, so transparent areas are filled with white instead of turning black.',
+      },
+      {
+        question: 'Is image metadata kept?',
+        answer:
+          'No. Converting re-draws the pixels, so EXIF data such as camera details and GPS location is not copied into the new file. Photos are kept upright.',
+      },
+      { question: 'Are my images uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'heic-to-jpg': {
+    title: 'HEIC to JPG — convert iPhone photos in bulk | OmniTool',
+    description:
+      'Convert HEIC and HEIF photos from an iPhone or iPad to JPG or PNG, many at once, so they open everywhere. Converted in your browser, never uploaded.',
+    steps: [
+      'Add HEIC or HEIF photos, for example from your iPhone’s camera roll or an AirDrop folder.',
+      'Keep JPG, or choose PNG or WebP, and set the quality.',
+      'Select Convert, then save each photo or download them all as a ZIP.',
+    ],
+    faq: [
+      {
+        question: 'Why can’t I open HEIC files?',
+        answer:
+          'HEIC is the format iPhones and iPads use by default since iOS 11. It makes smaller files than JPG, but Windows, Android and many websites cannot open it without extra software. JPG opens everywhere.',
+      },
+      {
+        question: 'Do I lose quality?',
+        answer:
+          'At the default 90% quality the difference is not visible for normal photos. The JPG will usually be larger than the HEIC, because HEIC compresses more efficiently.',
+      },
+      {
+        question: 'Is the photo’s location kept?',
+        answer:
+          'No. The converted file contains only the pixels, so EXIF data including GPS location is not copied. Only the still image is converted; the motion part of a Live Photo is not.',
+      },
+      {
+        question: 'Is anything uploaded?',
+        answer:
+          'No. Safari decodes HEIC itself; in other browsers a HEIC decoder is downloaded from this site the first time you need it, and the photos are then converted on your device.',
+      },
+    ],
+  },
+  'exif-viewer': {
+    title: 'EXIF Viewer & Remover — see and strip photo metadata | OmniTool',
+    description:
+      'See the hidden metadata in your photos, including GPS location, camera and date, then download a clean copy without it. Runs in your browser.',
+    steps: [
+      'Add one or more JPG, PNG or HEIC photos; their metadata is shown straight away.',
+      'Check the fields found, especially the location warning if a photo contains GPS coordinates.',
+      'Select Remove metadata, then download the clean copies.',
+    ],
+    faq: [
+      {
+        question: 'What metadata does it remove?',
+        answer:
+          'EXIF (camera, settings, date and GPS location), XMP, IPTC and comments in JPGs, and text, EXIF and timestamp chunks in PNGs. The colour profile is kept, so the photo looks the same.',
+      },
+      {
+        question: 'Does removing metadata reduce quality?',
+        answer:
+          'Usually not. For most JPGs and all PNGs the metadata is cut out and the image data is left exactly as it was. Two cases are re-encoded at high quality instead: JPGs that rely on a rotation tag to display upright (so they don’t end up sideways) and HEIC photos, which are saved as JPG.',
+      },
+      {
+        question: 'Do social networks remove this anyway?',
+        answer:
+          'Many large platforms strip location data from public photos, but email, messaging apps that send files as documents, cloud links and many websites do not. Removing it yourself means you don’t have to rely on them.',
+      },
+      { question: 'Are my photos uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'jwt-decoder': {
+    title: 'JWT Decoder — read a JSON Web Token’s claims | OmniTool',
+    description:
+      'Decode a JWT’s header and payload and see its expiry and issue times as readable dates. Decoded in your browser; the token is never sent.',
+    steps: [
+      'Paste a token into the box; a leading “Bearer ” is fine.',
+      'Read the decoded header and payload, and check the expiry badge and the issued and expiry dates.',
+      'Copy the header or payload JSON if you need it.',
+    ],
+    faq: [
+      {
+        question: 'Does this verify the token’s signature?',
+        answer:
+          'No. Decoding only reads what the token says; anyone can create a token that says anything. Verification needs the issuer’s secret or public key and should happen on your server. Do not trust a token’s claims because they decode cleanly.',
+      },
+      {
+        question: 'Is it safe to paste a real token here?',
+        answer:
+          'The token is decoded in this browser tab and is never sent, stored or logged. Even so, a live token works as a password until it expires, so treat it like one wherever you paste it.',
+      },
+      {
+        question: 'Why does it say the token is encrypted?',
+        answer:
+          'A token with five parts is a JWE: its payload is encrypted and cannot be read without the key. Signed tokens (JWS), the usual kind, have three parts.',
+      },
+    ],
+  },
+  'qr-code': {
+    title: 'QR Code Generator — free static QR codes, PNG or SVG | OmniTool',
+    description:
+      'Create QR codes for links, text, Wi-Fi, email and phone numbers, with your own colours. Static codes that never expire. Download PNG or SVG.',
+    steps: [
+      'Choose what the code should contain: a link, text, Wi-Fi login, email or phone number.',
+      'Fill in the details and adjust the colours, size and error correction while the preview updates.',
+      'Download the code as a PNG image or as an SVG for print.',
+    ],
+    faq: [
+      {
+        question: 'Will my QR code stop working?',
+        answer:
+          'No. These are static codes: what you type is encoded directly in the pattern, with no redirect service in between, so there is nothing that can expire or be switched off. The flip side is that you cannot change where it points after printing.',
+      },
+      {
+        question: 'Can I track how many people scan it?',
+        answer:
+          'No. Scan tracking needs a redirect link run by a service, which is exactly what static codes avoid. If you need statistics, encode a link to your own website that has analytics.',
+      },
+      {
+        question: 'Why won’t my coloured QR code scan?',
+        answer:
+          'Scanners need strong contrast and a dark code on a light background. The tool warns you when the contrast is low or the colours are inverted. Test the code with a couple of phones before printing.',
+      },
+      {
+        question: 'Is my Wi-Fi password sent anywhere?',
+        answer:
+          'No. The code is generated in your browser. Note that anyone who scans a Wi-Fi code can read the password inside it.',
       },
     ],
   },
