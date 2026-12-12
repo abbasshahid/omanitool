@@ -2,17 +2,14 @@ import { getAllPosts } from '@/lib/blog';
 import Link from 'next/link';
 import AdSlot from '@/components/ads/AdSlot';
 import { Calendar, User, ArrowRight } from 'lucide-react';
-import type { Metadata } from 'next';
+import { constructMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Blog | OmniTool',
-  description: 'Read the latest guides, tutorials, and news about productivity, document management, and online tools.',
-  openGraph: {
-    title: 'The OmniTool Blog',
-    description: 'Expert advice on PDF management, image conversion, and AI productivity.',
-    type: 'website',
-  }
-};
+export const metadata = constructMetadata({
+  title: 'Blog — guides to working with PDFs and images | OmniTool',
+  description:
+    'Guides to merging, splitting, converting and protecting PDFs and editing images, using tools that run in your browser.',
+  canonical: '/blog',
+});
 
 export default function BlogIndexPage() {
   const posts = getAllPosts();

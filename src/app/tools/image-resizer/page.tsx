@@ -1,30 +1,14 @@
-import { getToolById } from '@/lib/toolsConfig';
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import ImageResizerClient from '@/components/tools/ImageResizerClient';
-import { Metadata } from 'next';
+import { toolPage } from '@/lib/tools/page';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tool = getToolById('image-resizer');
-  return constructMetadata({
-    title: `${tool?.name} Online - Resize Images for Free | OmniTool`,
-    description: tool?.description || 'Resize images online for free. Adjust width and height with pixel precision or percentage. Secure and fast image resizer.',
-    canonical: tool?.path,
-  });
-}
+const { tool, metadata } = toolPage('image-resizer');
+export { metadata };
 
 export default function ImageResizerPage() {
-  const tool = getToolById('image-resizer');
-  const schema = tool ? generateSoftwareSchema(tool) : null;
-
   return (
-    <>
-      {schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      )}
+    <ToolShell tool={tool}>
       <ImageResizerClient />
-    </>
+    </ToolShell>
   );
 }

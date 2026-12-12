@@ -1,30 +1,14 @@
-import { getToolById } from '@/lib/toolsConfig';
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import HTMLToPDFClient from '@/components/tools/HTMLToPDFClient';
-import { Metadata } from 'next';
+import { toolPage } from '@/lib/tools/page';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tool = getToolById('html-to-pdf');
-  return constructMetadata({
-    title: `${tool?.name} Online - Convert Web Pages to PDF for Free | OmniTool`,
-    description: tool?.description || 'Convert HTML files or web pages to PDF online for free. High-quality conversion with CSS and layout preservation. Secure and fast.',
-    canonical: tool?.path,
-  });
-}
+const { tool, metadata } = toolPage('html-to-pdf');
+export { metadata };
 
-export default function HTMLToPDFPage() {
-  const tool = getToolById('html-to-pdf');
-  const schema = tool ? generateSoftwareSchema(tool) : null;
-
+export default function HtmlToPdfPage() {
   return (
-    <>
-      {schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      )}
+    <ToolShell tool={tool}>
       <HTMLToPDFClient />
-    </>
+    </ToolShell>
   );
 }

@@ -1,30 +1,14 @@
-import { getToolById } from '@/lib/toolsConfig';
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import ImageCompressorClient from '@/components/tools/ImageCompressorClient';
-import { Metadata } from 'next';
+import { toolPage } from '@/lib/tools/page';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tool = getToolById('image-compressor');
-  return constructMetadata({
-    title: `${tool?.name} Online - Compress Images Without Quality Loss | OmniTool`,
-    description: tool?.description || 'Compress images online for free. Reduce file size of JPG, PNG, and WEBP while maintaining high quality. Fast and secure.',
-    canonical: tool?.path,
-  });
-}
+const { tool, metadata } = toolPage('image-compressor');
+export { metadata };
 
 export default function ImageCompressorPage() {
-  const tool = getToolById('image-compressor');
-  const schema = tool ? generateSoftwareSchema(tool) : null;
-
   return (
-    <>
-      {schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      )}
+    <ToolShell tool={tool}>
       <ImageCompressorClient />
-    </>
+    </ToolShell>
   );
 }

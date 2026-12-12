@@ -7,7 +7,6 @@ import {
   Loader2, ExternalLink, Scissors, ChevronDown, Sparkles
 } from 'lucide-react';
 import JSZip from 'jszip';
-import AdSlot from '@/components/ads/AdSlot';
 
 interface MediaResult {
   images: { url: string; title?: string }[];
@@ -113,23 +112,10 @@ export default function MediaDownloaderClient() {
   };
 
   return (
-    <div className="container mx-auto max-w-5xl px-4 py-12">
-      {/* Header Section */}
-      <div className="text-center mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-xs font-bold uppercase tracking-wider mb-4">
-          <Download className="w-4 h-4" />
-          Multi-Platform Media Downloader
-        </div>
-        <h1 className="text-4xl md:text-5xl font-black text-[var(--color-text-main)] mb-4">
-          Extract Media from <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-500 to-pink-500">Any Link</span>
-        </h1>
-        <p className="text-lg text-[var(--color-text-muted)] max-w-2xl mx-auto">
-          Paste a link from Facebook, Instagram, Amazon, or any website to instantly download images and videos in high quality.
-        </p>
-      </div>
+    <div className="w-full">
 
       {/* Input Section */}
-      <div className="bg-[var(--color-surface-base)] border border-[var(--color-border-base)] rounded-3xl p-5 md:p-8 shadow-xl mb-12">
+      <div className="mb-8">
         <form onSubmit={handleExtract} className="flex flex-col md:flex-row gap-3 md:gap-4">
           <div className="flex-1 relative group">
             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-500 transition-colors">
@@ -138,7 +124,8 @@ export default function MediaDownloaderClient() {
             <input 
               type="url"
               required
-              placeholder="Paste URL (Social, Shop, or Website)..."
+              placeholder="https://example.com/article"
+              aria-label="Web page address"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               className="w-full bg-[var(--color-background-base)] border-2 border-[var(--color-border-base)] rounded-2xl py-3.5 md:py-4 pl-12 pr-4 font-medium focus:ring-2 focus:ring-purple-500 outline-none transition-all text-sm md:text-base"
@@ -275,58 +262,6 @@ export default function MediaDownloaderClient() {
           )}
         </div>
       )}
-
-      {/* Guide / Promo */}
-      {!result && !isLoading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:mt-20 mt-12">
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-[var(--color-text-main)]">How it works</h2>
-            <div className="space-y-4">
-              {[
-                { step: '1', text: 'Copy the link of the post, reel, or product page you want to extract.' },
-                { step: '2', text: 'Paste the link in the input box above and click "Extract Media".' },
-                { step: '3', text: 'Preview the images and videos, choose your resolution, and download!' },
-              ].map(item => (
-                <div key={item.step} className="flex gap-4 p-4 rounded-2xl bg-[var(--color-surface-base)] border border-[var(--color-border-base)]">
-                  <span className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
-                    {item.step}
-                  </span>
-                  <p className="text-[var(--color-text-muted)] text-sm">{item.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="p-8 bg-gradient-to-br from-purple-600 to-indigo-700 rounded-3xl text-white shadow-2xl relative overflow-hidden group">
-            <Sparkles className="absolute -top-10 -right-10 w-40 h-40 opacity-10 group-hover:rotate-12 transition-transform duration-700" />
-            <div className="relative z-10">
-              <h3 className="text-2xl font-black mb-4">Why use OmniTool Media?</h3>
-              <ul className="space-y-3">
-                <li className="flex items-center gap-2 text-sm font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  Unlimited Bulk Image Downloads
-                </li>
-                <li className="flex items-center gap-2 text-sm font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  E-commerce Product Media (Amazon, AliExpress)
-                </li>
-                <li className="flex items-center gap-2 text-sm font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  High-Resolution Video Detection
-                </li>
-                <li className="flex items-center gap-2 text-sm font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  No Watermarks or Hidden Fees
-                </li>
-              </ul>
-              <div className="mt-8 p-4 bg-white/10 rounded-xl backdrop-blur-md border border-white/20">
-                <p className="text-xs italic opacity-80">"Support OmniTool by donating - help us keep these massive tools free for everyone!"</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <AdSlot placement="footer" />
     </div>
   );
 }

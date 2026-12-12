@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
-import { constructMetadata } from '@/lib/seo';
+import { constructMetadata, generateBreadcrumbSchema, SITE_URL, WEBSITE_ID } from '@/lib/seo';
 import {
   getActiveCategories,
   getCategory,
   getGroupedTools,
+  isIndexableCategory,
+  toolPath,
   type ToolCategory,
 } from '@/lib/tools/registry';
 import ToolCard from '@/components/ui/ToolCard';
@@ -32,9 +34,10 @@ export async function generateMetadata({
   const count = getGroupedTools(meta.id).reduce((total, group) => total + group.tools.length, 0);
 
   return constructMetadata({
-    title: `${count} free ${meta.label} tools — OmniTool`,
-    description: `${meta.blurb} Every tool runs in your browser, so nothing is uploaded.`,
+    title: `Free online ${meta.label} tools (${count}) — no upload | OmniTool`,
+    description: `${meta.blurb} ${count} free tools that run in your browser, so nothing is uploaded.`,
     canonical: `/tools/category/${meta.id}`,
+    noIndex: !isIndexableCategory(meta.id),
   });
 }
 
@@ -50,8 +53,42 @@ export default async function CategoryPage({
   const groups = getGroupedTools(meta.id);
   const count = groups.reduce((total, group) => total + group.tools.length, 0);
 
+  const path = `/tools/category/${meta.id}`;
+  const listed = groups.flatMap((group) => group.tools);
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${SITE_URL}${path}`,
+    url: `${SITE_URL}${path}`,
+    name: `${meta.label} tools`,
+    description: meta.blurb,
+    isPartOf: { '@id': WEBSITE_ID },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: listed.length,
+      itemListElement: listed.map((tool, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${SITE_URL}${toolPath(tool)}`,
+        name: tool.name,
+      })),
+    },
+  };
+
   return (
     <div className="shell py-6 md:py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            generateBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: `${meta.label} tools`, path },
+            ]),
+          ),
+        }}
+      />
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center gap-1 font-mono text-xs text-[var(--text-subtle)]">
           <li>

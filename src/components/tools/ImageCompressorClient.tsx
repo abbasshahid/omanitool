@@ -74,24 +74,15 @@ export default function ImageCompressorClient() {
   };
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 xl:px-8 py-10 md:py-16">
+    <div className="w-full">
       
 
       <div className="flex flex-col lg:flex-row gap-10">
         
         {/* Main Tool Area */}
         <div className="flex-1">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-gradient-to-br ${tool?.color}`}>
-                <Scissors className="w-6 h-6 text-white" />
-              </div>
-              {tool?.name}
-            </h1>
-            <p className="text-xl text-[var(--color-text-muted)]">{tool?.description}</p>
-          </div>
 
-          <div className="card-container p-6 md:p-8">
+          <div className="w-full">
             {!file ? (
               <FileUploader onFileSelect={handleFileSelect} />
             ) : (
@@ -191,22 +182,6 @@ export default function ImageCompressorClient() {
         </div>
 
         {/* Sidebar Toolkit & Ads */}
-        <aside className="w-full lg:w-[336px] flex-shrink-0 space-y-8">
-          
-          <div className="card-container p-6">
-            <h3 className="font-semibold text-lg text-[var(--color-text-main)] mb-4">You might also need</h3>
-            <div className="space-y-3">
-              <a href="/tools/image-resizer" className="flex items-center justify-between p-3 rounded-lg hover:bg-[var(--color-background-base)] transition-colors group">
-                <span className="text-sm font-medium text-[var(--color-text-muted)] group-hover:text-indigo-400">Image Resizer</span>
-                <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-indigo-400" />
-              </a>
-              <a href="/tools/format-converter" className="flex items-center justify-between p-3 rounded-lg hover:bg-[var(--color-background-base)] transition-colors group">
-                <span className="text-sm font-medium text-[var(--color-text-muted)] group-hover:text-amber-400">Format Converter</span>
-                <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-amber-400" />
-              </a>
-            </div>
-          </div>
-        </aside>
 
       </div>
     </div>

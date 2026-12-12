@@ -2,14 +2,17 @@
 
 import { useState } from 'react';
 import FileUploader from '@/components/shared/FileUploader';
-import AdSlot from '@/components/ads/AdSlot';
 import { getToolById } from '@/lib/toolsConfig';
 import { RefreshCw, FileText, ScanText, Download, CheckCircle2 } from 'lucide-react';
 import { createWorker } from 'tesseract.js';
 import * as pdfjsLib from 'pdfjs-dist';
+import { PDFJS_WORKER_SRC } from '@/lib/pdf/pdfjs';
+
+/** OCR costs a few seconds per page; past this a tab can run out of memory. Stated on the page. */
+const OCR_PAGE_LIMIT = 30;
 
 if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
 }
 
 export default function OCRPDFClient() {
@@ -43,7 +46,7 @@ export default function OCRPDFClient() {
          setProgress({ status: 'Extracting PDF pages...', progress: 0 });
          const arrayBuffer = await file.arrayBuffer();
          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-         const numPages = Math.min(pdf.numPages, 5); 
+         const numPages = Math.min(pdf.numPages, OCR_PAGE_LIMIT);
          
          for (let i = 1; i <= numPages; i++) {
            setProgress({ status: `Parsing PDF page ${i}/${numPages}...`, progress: (i / numPages) * 0.3 });
@@ -118,23 +121,14 @@ export default function OCRPDFClient() {
   if (!tool) return <div className="p-10 text-center">Tool not found</div>;
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 xl:px-8 py-10 md:py-16">
+    <div className="w-full">
       
 
       <div className="flex flex-col lg:flex-row gap-10">
         
         <div className="flex-1">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-gradient-to-br ${tool.color} shadow-lg`}>
-                <ScanText className="w-6 h-6 text-white" />
-              </div>
-              {tool.name}
-            </h1>
-            <p className="text-xl text-[var(--color-text-muted)]">Extract text exactly as it appears in any flattened PDF or image using free, client-side browser OCR.</p>
-          </div>
 
-          <div className="card-container p-6 md:p-8">
+          <div className="w-full">
             {!file ? (
                <div className="border border-[var(--color-border-base)] rounded-xl bg-gray-50/50 dark:bg-gray-800/10 p-4">
                   <FileUploader onFileSelect={handleFileSelect} acceptedTypes="application/pdf,image/*" />
@@ -213,10 +207,6 @@ export default function OCRPDFClient() {
             )}
           </div>
         </div>
-
-        <aside className="w-full lg:w-[336px] flex-shrink-0 space-y-8">
-           <AdSlot placement="sidebar" desktopOnly />
-        </aside>
 
       </div>
     </div>

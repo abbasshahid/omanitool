@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import FileUploader from '@/components/shared/FileUploader';
-import AdSlot from '@/components/ads/AdSlot';
 import { getToolById } from '@/lib/toolsConfig';
 import { RefreshCw, Download, ArrowUpDown, FileText, LayoutGrid } from 'lucide-react';
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
+import { PDFJS_WORKER_SRC } from '@/lib/pdf/pdfjs';
 import { 
   DndContext, 
   closestCenter,
@@ -25,7 +25,7 @@ import {
 import SortablePDFPageItem from '@/components/shared/SortablePDFPageItem';
 
 if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
 }
 
 interface PageItem {
@@ -139,23 +139,14 @@ export default function OrganizePDFClient() {
   if (!tool) return <div className="p-10 text-center">Tool not found</div>;
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 xl:px-8 py-10 md:py-16">
+    <div className="w-full">
       
 
       <div className="flex flex-col lg:flex-row gap-10">
         
         <div className="flex-1 max-w-5xl mx-auto w-full">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-gradient-to-br ${tool?.color} shadow-lg`}>
-                <LayoutGrid className="w-6 h-6 text-white" />
-              </div>
-              {tool?.name}
-            </h1>
-            <p className="text-xl text-[var(--color-text-muted)]">{tool?.description}</p>
-          </div>
 
-          <div className="card-container p-6 md:p-8">
+          <div className="w-full">
             {!file ? (
                <div className="border border-[var(--color-border-base)] rounded-xl bg-gray-50/50 dark:bg-gray-800/10 p-4">
                   <FileUploader onFileSelect={handleFileSelect} acceptedTypes="application/pdf" />
@@ -264,10 +255,6 @@ export default function OrganizePDFClient() {
             )}
           </div>
         </div>
-
-        <aside className="w-full lg:w-[336px] flex-shrink-0 space-y-8">
-           <AdSlot placement="sidebar" desktopOnly />
-        </aside>
 
       </div>
     </div>

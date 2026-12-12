@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import FileUploader from '@/components/shared/FileUploader';
-import AdSlot from '@/components/ads/AdSlot';
 import { getToolById } from '@/lib/toolsConfig';
 import { RefreshCw, Download, ArrowRight, FileText, ChevronLeft, Shield, Zap } from 'lucide-react';
 import MozillaPDFViewer from '@/components/shared/MozillaPDFViewer';
@@ -29,25 +28,15 @@ export default function EditPDFClient() {
   const Icon = tool.icon || FileText;
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 xl:px-8 py-10 md:py-16">
+    <div className="w-full">
       
-      {/* Top Leaderboard Ad */}
 
       <div className="flex flex-col gap-10">
         
         {/* Main Tool Area */}
         <div className="w-full">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4 flex items-center gap-3">
-              <div className={"p-2 rounded-lg bg-gradient-to-br " + tool.color + " shadow-lg"}>
-                <Icon className="w-6 h-6 text-white" />
-              </div>
-              {tool.name}
-            </h1>
-            <p className="text-xl text-[var(--color-text-muted)]">{tool.description}</p>
-          </div>
 
-          <div className="card-container p-6 md:p-8">
+          <div className="w-full">
             {!file ? (
                <div className="space-y-6">
                  <div className="border border-[var(--color-border-base)] rounded-xl bg-gray-50/50 dark:bg-gray-800/10 p-4">
@@ -84,11 +73,6 @@ export default function EditPDFClient() {
               </div>
             )}
           </div>
-        </div>
-
-        {/* Bottom Ad Area (previously sidebar) */}
-        <div className="w-full space-y-8">
-           <AdSlot placement="sidebar" desktopOnly />
         </div>
 
       </div>

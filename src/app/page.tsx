@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CloudOff, HardDrive, ShieldCheck, WifiOff } from 'lucide-react';
-import { constructMetadata } from '@/lib/seo';
+import { constructMetadata, generateSiteSchema } from '@/lib/seo';
 import {
   countToolsInCategory,
   getActiveCategories,
@@ -15,9 +15,8 @@ import UplinkMeter from '@/components/layout/UplinkMeter';
 import AdSlot from '@/components/ads/AdSlot';
 
 export const metadata = constructMetadata({
-  title: `${TOOLS.length} free file tools that never upload your files — OmniTool`,
-  description:
-    'Merge PDFs, convert images and more, without your files ever leaving your computer. No upload, no server, no account. Watch the byte counter stay at zero.',
+  title: `Free PDF & image tools that never upload your files — OmniTool`,
+  description: `${TOOLS.length} free tools to merge, split, compress, convert and sign PDFs and edit images — processed on your own device, never uploaded. No account.`,
   canonical: '/',
 });
 
@@ -26,6 +25,10 @@ export default function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(generateSiteSchema()) }}
+      />
       {/* ------------------------------------------------------------- hero */}
       <section className="relative overflow-hidden border-b border-[var(--border)]">
         <div className="blueprint pointer-events-none absolute inset-0" aria-hidden />
@@ -43,9 +46,9 @@ export default function Home() {
             </h1>
 
             <p className="animate-rise mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[var(--text-muted)] md:text-base">
-              {TOOLS.length} tools for PDFs, images and text — and not one of them uploads
-              anything. There is no server to send your files to, which is why the counter above
-              reads zero, and keeps reading zero while you work.
+              {TOOLS.length} free tools for PDFs and images, and none of them uploads your files.
+              They run in your browser, which is why the counter above reads zero, and keeps
+              reading zero while you work.
             </p>
 
             <div className="animate-rise mx-auto mt-6 max-w-lg">
@@ -75,7 +78,7 @@ export default function Home() {
             <Claim
               icon={CloudOff}
               title="Nothing is uploaded"
-              body="Your browser opens the file straight from your disk. It is never sent to us, because there is nowhere to send it."
+              body="Your browser opens the file straight from your disk. It is never sent to us — the file tools have no upload endpoint at all."
             />
             <Claim
               icon={HardDrive}
@@ -84,8 +87,8 @@ export default function Home() {
             />
             <Claim
               icon={WifiOff}
-              title="Works offline"
-              body="Open a tool, switch off your Wi-Fi, and it still works. That is the plainest proof the work happens on your side."
+              title="Most tools work offline"
+              body="Open a PDF tool, switch off your Wi-Fi, and it still works — the plainest proof the work happens on your side. OCR and background removal download their engine once first."
             />
             <Claim
               icon={ShieldCheck}

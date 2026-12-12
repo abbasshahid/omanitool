@@ -1,186 +1,167 @@
 import { NextResponse } from 'next/server';
-import { exec } from 'child_process';
-import path from 'path';
-import { promisify } from 'util';
+import { lookup } from 'node:dns/promises';
+import { isPrivateAddress, rejectUrl } from '@/lib/net/publicUrl';
 
-const execAsync = promisify(exec);
+/**
+ * Lists the images and video files a public web page references.
+ *
+ * This route used to pass the visitor's URL into a shell command
+ * (`python downloader.py "<url>"`), which allowed command injection, and it
+ * fetched any address including private networks. It now only fetches public
+ * http(s) pages, re-checks every redirect, caps time and size, and never runs a
+ * subprocess. It does not attempt to bypass logins or platform protections.
+ */
+export const runtime = 'nodejs';
+
+const MAX_BYTES = 3 * 1024 * 1024;
+const MAX_REDIRECTS = 3;
+const TIMEOUT_MS = 8000;
+const MAX_IMAGES = 40;
+
+class UserFacingError extends Error {}
+
+async function assertPublic(url: URL) {
+  const reason = rejectUrl(url);
+  if (reason) throw new UserFacingError(reason);
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  let addresses: { address: string }[];
+  try {
+    addresses = await lookup(host, { all: true });
+  } catch {
+    throw new UserFacingError('That website could not be found.');
+  }
+  if (!addresses.length || addresses.some(({ address }) => isPrivateAddress(address))) {
+    throw new UserFacingError('That address is not a public website.');
+  }
+}
+
+async function fetchPublicPage(start: URL) {
+  let url = start;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    await assertPublic(url);
+    const response = await fetch(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: {
+        'User-Agent': 'OmniToolMediaExtractor/1.0 (+https://omanitool.vercel.app/tools/media-downloader)',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+    });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location');
+      if (!location) break;
+      url = new URL(location, url);
+      continue;
+    }
+    if (!response.ok) throw new UserFacingError(`The page answered with HTTP ${response.status}.`);
+    const type = response.headers.get('content-type') ?? '';
+    if (!type.includes('html')) throw new UserFacingError('That link is not a web page.');
+
+    // Read at most MAX_BYTES; a page that never ends must not tie up the function.
+    const reader = response.body?.getReader();
+    if (!reader) return { html: '', finalUrl: url };
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    while (size < MAX_BYTES) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      size += value.byteLength;
+    }
+    await reader.cancel().catch(() => {});
+    return { html: new TextDecoder().decode(Buffer.concat(chunks)), finalUrl: url };
+  }
+  throw new UserFacingError('That link redirects too many times.');
+}
+
+function absolutize(src: string, base: URL): string | null {
+  try {
+    const url = new URL(src.replace(/&amp;/g, '&'), base);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function metaContent(html: string, prop: string) {
+  const re = new RegExp(
+    `<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"'>]+)["']|<meta[^>]+content=["']([^"'>]+)["'][^>]+(?:property|name)=["']${prop}["']`,
+    'i',
+  );
+  const match = html.match(re);
+  return match ? match[1] || match[2] : null;
+}
+
+const SKIP = ['logo', 'icon', 'favicon', 'avatar', 'sprite', 'pixel', 'tracking', 'spacer', '1x1'];
 
 export async function POST(request: Request) {
+  let input: unknown;
   try {
-    const { url } = await request.json();
+    input = (await request.json())?.url;
+  } catch {
+    return NextResponse.json({ error: 'Send a JSON body with a url.' }, { status: 400 });
+  }
+  if (typeof input !== 'string' || !input.trim() || input.length > 2048) {
+    return NextResponse.json({ error: 'Enter a link to a public web page.' }, { status: 400 });
+  }
 
-    if (!url) {
-      return NextResponse.json({ error: 'URL is required' }, { status: 400 });
+  let start: URL;
+  try {
+    start = new URL(input.trim());
+  } catch {
+    return NextResponse.json({ error: 'That is not a valid web address.' }, { status: 400 });
+  }
+
+  try {
+    const { html, finalUrl } = await fetchPublicPage(start);
+    const title = html.match(/<title[^>]*>([^<]{1,200})<\/title>/i)?.[1]?.trim() || 'Extracted media';
+
+    const images = new Map<string, { url: string; title: string }>();
+    const ogImage = metaContent(html, 'og:image');
+    const ogAbs = ogImage && absolutize(ogImage, finalUrl);
+    if (ogAbs) images.set(ogAbs, { url: ogAbs, title });
+
+    const imgRe = /<img[^>]+?(?:data-src|src)=["']([^"']+)["']/gi;
+    for (const match of html.matchAll(imgRe)) {
+      if (images.size >= MAX_IMAGES) break;
+      const abs = absolutize(match[1].split(' ')[0], finalUrl);
+      if (abs && !abs.startsWith('data:') && !SKIP.some((word) => abs.toLowerCase().includes(word))) {
+        images.set(abs, { url: abs, title });
+      }
     }
 
-    const urlObj = new URL(url);
-    const domain = urlObj.hostname;
-
-    let media = {
-      images: [] as { url: string; title?: string }[],
-      videos: [] as { 
-        url: string; 
-        title: string; 
-        resolutions: string[];
-        urlMap: Record<string, string>;
-      }[],
-      type: 'general'
-    };
-
-    // --- Hardened Multi-Layered Extraction Logic ---
-    let finalUrl = url;
-    let html = '';
-    
-    try {
-      // Layer 1: Canonicalization
-      if (domain.includes('facebook.com')) {
-        const idMatch = url.match(/(?:\/v\/|v=|share\/v\/|reel\/|videos\/)(\d{10,24})/);
-        if (idMatch) finalUrl = `https://www.facebook.com/watch/?v=${idMatch[1]}`;
-      } else if (domain.includes('instagram.com')) {
-        const instaIdMatch = url.match(/(?:\/p\/|\/reels\/|\/reel\/)([A-Za-z0-7_-]+)/);
-        if (instaIdMatch) finalUrl = `https://www.instagram.com/reel/${instaIdMatch[1]}/`;
-      }
-
-      // Layer 2: Fetch and Regex Extraction (Fast Primary Pass)
-      const initialResponse = await fetch(finalUrl, { 
-        redirect: 'follow',
-        headers: { 
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-          'Accept-Language': 'en-US,en;q=0.9',
-        }
-      });
-      html = await initialResponse.text();
-      const updatedUrlObj = new URL(initialResponse.url);
-      const updatedDomain = updatedUrlObj.hostname;
-
-      const getMeta = (prop: string) => {
-        const regex = new RegExp(`<meta[^>]+(?:property|name)="${prop}"[^>]+content="([^">]+)"|<meta[^>]+content="([^">]+)"[^>]+(?:property|name)="${prop}"`, 'i');
-        const match = html.match(regex);
-        return match ? (match[1] || match[2]) : null;
-      };
-
-      const ogImage = getMeta('og:image');
-      const pageTitle = html.match(/<title>([^<]+)<\/title>/i)?.[1] || "Extracted Media";
-
-      if (ogImage) media.images.push({ url: ogImage, title: pageTitle });
-
-      // Search for video signatures in JSON/HTML (Fast Pass)
-      const videoKeys = ['playable_url', 'playable_url_quality_hd', 'browser_native_hd_url', 'browser_native_sd_url', 'video_url', 'hd_src', 'sd_src', 'contentUrl'];
-      
-      const fastVideoMap: Record<string, { label: string, url: string }> = {};
-      videoKeys.forEach(key => {
-        const regex = new RegExp(`"${key}":"([^"]+)"`, 'g');
-        let vMatch;
-        while ((vMatch = regex.exec(html)) !== null) {
-          let vUrl = vMatch[1].replace(/\\/g, '').replace(/&amp;/g, '&');
-          if (vUrl.startsWith('http')) {
-            const label = key.includes('hd') ? 'High Quality (HD)' : 'Standard Quality';
-            fastVideoMap[label] = { label, url: vUrl };
-          }
-        }
-      });
-
-      if (Object.keys(fastVideoMap).length > 0) {
-        const sortedLabels = Object.keys(fastVideoMap).sort();
-        const urlMap: Record<string, string> = {};
-        sortedLabels.forEach(l => urlMap[l] = fastVideoMap[l].url);
-        
-        media.videos.push({
-          title: pageTitle,
-          url: fastVideoMap['High Quality (HD)']?.url || fastVideoMap['Standard Quality']?.url || Object.values(fastVideoMap)[0].url,
-          resolutions: sortedLabels,
-          urlMap
-        });
-      }
-
-      // Layer 3: yt-dlp Hardcore Fallback (Industry Standard)
-      // We run this if no HD video was found or if we want better resolution mapping
-      if (media.videos.length === 0 || !media.videos[0].resolutions.some(r => r.includes('HD'))) {
-        try {
-          const scriptPath = path.join(process.cwd(), 'scripts', 'downloader.py');
-          const { stdout } = await execAsync(`python "${scriptPath}" "${finalUrl}"`);
-          const result = JSON.parse(stdout);
-          
-          if (!result.error && result.formats && result.formats.length > 0) {
-            const ytdlUrlMap: Record<string, string> = {};
-            const ytdlResolutions: string[] = [];
-            
-            result.formats.forEach((f: any) => {
-              if (f.url) {
-                const label = f.resolution && f.resolution !== 'null' ? f.resolution : (f.format_note || 'Auto Quality');
-                if (!ytdlUrlMap[label]) {
-                  ytdlUrlMap[label] = f.url;
-                  ytdlResolutions.push(label);
-                }
-              }
-            });
-
-            if (ytdlResolutions.length > 0) {
-              const videoObj = {
-                title: result.title || pageTitle,
-                url: ytdlUrlMap[ytdlResolutions[0]],
-                resolutions: ytdlResolutions,
-                urlMap: ytdlUrlMap
-              };
-
-              // If regex found something but yt-dlp found better, replace it
-              if (media.videos.length > 0) {
-                media.videos[0] = videoObj;
-              } else {
-                media.videos.push(videoObj);
-              }
-            }
-            
-            if (result.thumbnail && !media.images.some(i => i.url === result.thumbnail)) {
-              media.images.push({ url: result.thumbnail, title: result.title });
-            }
-          }
-        } catch (e) {
-          console.error('yt-dlp fallback failed', e);
-        }
-      }
-
-      // Layer 4: General Image Extraction
-      const foundImages = new Set<string>();
-      const blacklistedKeywords = ['logo', 'icon', 'favicon', 'avatar', 'profile', 'sprite', 'pixel', 'tracking', 'banner', 'button', 'loader', '16x16', '32x32'];
-
-      const imgRegex = /(?:src|data-src|data-lazy-src|srcset)="([^"> ]+)"/g;
-      let imgMatch;
-      while ((imgMatch = imgRegex.exec(html)) !== null && foundImages.size < 40) {
-        let src = imgMatch[1].split(' ')[0];
-        if (src.startsWith('//')) src = 'https:' + src;
-        if (src.startsWith('/')) src = updatedUrlObj.origin + src;
-        if (src.startsWith('http')) {
-          const lowerSrc = src.toLowerCase();
-          if (!blacklistedKeywords.some(kw => lowerSrc.includes(kw))) {
-            foundImages.add(src);
-          }
-        }
-      }
-      
-      foundImages.forEach(src => {
-        if (!media.images.some(i => i.url === src)) {
-          media.images.push({ url: src, title: pageTitle });
-        }
-      });
-
-    } catch (scrapError) {
-      console.error('Core Extraction error:', scrapError);
+    const videoUrls = new Set<string>();
+    for (const prop of ['og:video', 'og:video:url', 'og:video:secure_url', 'twitter:player:stream']) {
+      const value = metaContent(html, prop);
+      const abs = value && absolutize(value, finalUrl);
+      if (abs) videoUrls.add(abs);
+    }
+    for (const match of html.matchAll(/<(?:video|source)[^>]+src=["']([^"']+)["']/gi)) {
+      const abs = absolutize(match[1], finalUrl);
+      if (abs && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(abs)) videoUrls.add(abs);
     }
 
-    // Final sorting and de-duplication
-    if (media.videos.length > 1) {
-      media.videos = media.videos.sort((a, b) => (b.url.length - a.url.length));
-    }
+    const videos = [...videoUrls].slice(0, 10).map((url) => ({
+      url,
+      title,
+      resolutions: ['Original'],
+      urlMap: { Original: url },
+    }));
 
-    if (media.images.length === 0 && media.videos.length === 0) {
-      return NextResponse.json({ error: 'No media found. The page might be protected or require login.' }, { status: 404 });
+    if (!images.size && !videos.length) {
+      return NextResponse.json(
+        { error: 'No images or video files were found on that page. Pages that need a login are not supported.' },
+        { status: 404 },
+      );
     }
-
-    return NextResponse.json(media);
+    return NextResponse.json({ images: [...images.values()], videos, type: 'general' });
   } catch (error) {
-    console.error('API Outer error:', error);
-    return NextResponse.json({ error: 'Failed to process request. Try again shortly.' }, { status: 500 });
+    if (error instanceof UserFacingError) {
+      return NextResponse.json({ error: error.message }, { status: 422 });
+    }
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      return NextResponse.json({ error: 'That page took too long to respond.' }, { status: 504 });
+    }
+    return NextResponse.json({ error: 'That page could not be fetched.' }, { status: 502 });
   }
 }

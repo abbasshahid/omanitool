@@ -35,4 +35,4 @@ If you know the initial view password (or if it's simply permissions-locked), an
 ## Why Browser-Native Matters
 When searching for these tools, prioritize platforms like **OmniTool** that process files *locally*. By leveraging libraries like `pdf-lib` and `WASM` binaries, your data never actually leaves your computer. This provides unparalleled privacy (critical for legal or academic documents) and significantly faster processing times since there's no upload/download bandwidth bottleneck.
 
-*Bookmark the OmniTool [Complete PDF Suite](/tools/pdf) today to supercharge your document workflow!*
+*Bookmark the OmniTool [Complete PDF Suite](/tools/category/pdf) today to supercharge your document workflow!*

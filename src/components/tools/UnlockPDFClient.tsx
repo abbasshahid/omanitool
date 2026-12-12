@@ -2,10 +2,8 @@
 
 import { useState } from 'react';
 import FileUploader from '@/components/shared/FileUploader';
-import AdSlot from '@/components/ads/AdSlot';
 import { getToolById } from '@/lib/toolsConfig';
 import { RefreshCw, Download, FileText, LockOpen } from 'lucide-react';
-import { PDFDocument } from 'pdf-lib';
 
 export default function UnlockPDFClient() {
   const tool = getToolById('unlock-pdf');
@@ -34,20 +32,12 @@ export default function UnlockPDFClient() {
     setIsProcessing(true);
     
     try {
-      const arrayBuffer = await file.arrayBuffer();
-      // @ts-ignore
-      const pdfDoc = await PDFDocument.load(arrayBuffer, { password });
-
-      const pdfBytes = await pdfDoc.save();
-      const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
+      const { unlockPdf } = await import('@/lib/pdf/unlock');
+      const pdfBytes = await unlockPdf(await file.arrayBuffer(), password);
+      const blob = new Blob([pdfBytes as BlobPart], { type: 'application/pdf' });
       setResultUrl(URL.createObjectURL(blob));
-    } catch (e: any) {
-      console.error(e);
-      if (e.message?.toLowerCase().includes('password')) {
-         alert('Incorrect password. Please try again.');
-      } else {
-         alert('Failed to unlock PDF. Ensure the file is valid and the password is correct.');
-      }
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'This PDF could not be unlocked.');
     } finally {
       setIsProcessing(false);
     }
@@ -63,23 +53,14 @@ export default function UnlockPDFClient() {
   if (!tool) return <div className="p-10 text-center">Tool not found</div>;
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 xl:px-8 py-10 md:py-16">
+    <div className="w-full">
       
 
       <div className="flex flex-col lg:flex-row gap-10">
         
         <div className="flex-1">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-gradient-to-br ${tool.color} shadow-lg`}>
-                <LockOpen className="w-6 h-6 text-white" />
-              </div>
-              {tool.name}
-            </h1>
-            <p className="text-xl text-[var(--color-text-muted)]">{tool.description}</p>
-          </div>
 
-          <div className="card-container p-6 md:p-8">
+          <div className="w-full">
             {!file ? (
                <div className="border border-[var(--color-border-base)] rounded-xl bg-gray-50/50 dark:bg-gray-800/10 p-4">
                   <FileUploader onFileSelect={handleFileSelect} acceptedTypes="application/pdf" />
@@ -154,10 +135,6 @@ export default function UnlockPDFClient() {
             )}
           </div>
         </div>
-
-        <aside className="w-full lg:w-[336px] flex-shrink-0 space-y-8">
-           <AdSlot placement="sidebar" desktopOnly />
-        </aside>
 
       </div>
     </div>

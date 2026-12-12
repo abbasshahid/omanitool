@@ -68,6 +68,17 @@
     --shadow-lift: 0 8px 24px -8px rgb(0 0 0 / 0.6);
     --shadow-pop: 0 16px 48px -12px rgb(0 0 0 / 0.7);
   }
+
+  /* Names used by tool UIs written before the current token set. They were
+     left undefined, so those tools rendered with browser-default colours;
+     mapping them here keeps one palette until each UI is migrated. */
+  :root {
+    --color-text-main: var(--text);
+    --color-text-muted: var(--text-muted);
+    --color-border-base: var(--border);
+    --color-background-base: var(--bg);
+    --color-surface-base: var(--surface);
+  }
 }
 
 @theme inline {

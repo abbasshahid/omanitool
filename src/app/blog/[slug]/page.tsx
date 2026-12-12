@@ -3,22 +3,27 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Calendar, User, ArrowLeft } from 'lucide-react';
 import AdSlot from '@/components/ads/AdSlot';
-import type { Metadata, ResolvingMetadata } from 'next';
+import type { Metadata } from 'next';
+import { constructMetadata, ORGANIZATION_ID, SITE_URL } from '@/lib/seo';
 
 // Generate dynamic metadata for SEO including Open Graph tags
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> },
-  parent: ResolvingMetadata
 ): Promise<Metadata> {
   const resolvedParams = await params;
   const post = getPostBySlug(resolvedParams.slug);
   
-  if (!post) { return { title: 'Post Not Found' }; }
+  if (!post) { return constructMetadata({ title: 'Post not found', noIndex: true }); }
 
-  return {
+  const base = constructMetadata({
     title: `${post.title} | OmniTool Blog`,
     description: post.excerpt,
+    canonical: `/blog/${post.slug}`,
+  });
+  return {
+    ...base,
     openGraph: {
+      url: `${SITE_URL}/blog/${post.slug}`,
       title: post.title,
       description: post.excerpt,
       type: 'article',
@@ -70,14 +75,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       '@type': 'Organization',
       name: post.author,
     }],
+    // Was https://omnitool.vercel.app/logo.png: the wrong domain, and no such file.
     publisher: {
       '@type': 'Organization',
+      '@id': ORGANIZATION_ID,
       name: 'OmniTool',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://omnitool.vercel.app/logo.png'
-      }
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/apple-icon` },
     },
+    mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
     description: post.excerpt,
   };
 

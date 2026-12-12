@@ -1,0 +1,801 @@
+/**
+ * Per-tool page copy: search title, meta description, how-to steps and FAQ.
+ *
+ * Kept apart from the registry because the registry drives navigation and
+ * search on every page, while this is only read by each tool's own page.
+ *
+ * Rules for writing an entry (content.test.ts enforces the mechanical ones):
+ * - Every claim must be true of the code as it ships. If a tool is limited —
+ *   one page, one language, JPG only — say so here rather than hiding it.
+ * - Steps describe the real UI, in order.
+ * - FAQ answers are what a user would actually ask before, during or after
+ *   using this specific tool; no generic filler repeated across pages.
+ * - `title` leads with the phrase people search for; ~60 characters or fewer.
+ * - `description` is 70–160 characters.
+ */
+
+export interface ToolFaq {
+  question: string;
+  answer: string;
+}
+
+export interface ToolContent {
+  title: string;
+  description: string;
+  steps: string[];
+  faq: ToolFaq[];
+}
+
+const NOT_UPLOADED =
+  'No. The file is opened and processed by your own browser and is never sent to a server. The byte counter at the top of the page shows how much data this page has sent: it stays at zero.';
+
+export const TOOL_CONTENT: Record<string, ToolContent> = {
+  // ------------------------------------------------------------- PDF · Organize
+  'pdf-merger': {
+    title: 'Merge PDF — combine PDF files in your browser | OmniTool',
+    description:
+      'Combine several PDFs into one file and drag them into the order you want. Runs in your browser, so nothing is uploaded. Free, no sign-up.',
+    steps: [
+      'Add two or more PDF files with the upload box.',
+      'Drag the files into the order they should appear in the merged document.',
+      'Select Merge PDFs, then download the combined file.',
+    ],
+    faq: [
+      {
+        question: 'How many PDFs can I merge at once?',
+        answer:
+          'There is no fixed limit. Each file is held in your browser’s memory while merging, so dozens of ordinary documents are fine; several hundred megabytes in total may be slow on a phone.',
+      },
+      {
+        question: 'Does merging change the quality of the pages?',
+        answer:
+          'No. Pages are copied into the new file as they are, without re-rendering or re-compressing, so text stays selectable and images keep their resolution.',
+      },
+      {
+        question: 'Can I merge password-protected PDFs?',
+        answer:
+          'Remove the password first with Unlock PDF. Encrypted files cannot be read until they are decrypted.',
+      },
+      { question: 'Are my PDFs uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'split-pdf': {
+    title: 'Split PDF — separate pages into multiple files | OmniTool',
+    description:
+      'Split a PDF every N pages or by custom ranges like 1-3, 4-6, and download each part or a ZIP. Runs in your browser; nothing is uploaded.',
+    steps: [
+      'Add the PDF you want to split.',
+      'Choose “Every N pages” and set the number, or choose “Custom ranges” and type ranges such as 1-3, 4-6, 7.',
+      'Select Split PDF, then download each part or all of them as a ZIP.',
+    ],
+    faq: [
+      {
+        question: 'How do I split a PDF into single pages?',
+        answer: 'Choose “Every N pages” and set it to 1. You get one PDF per page, bundled as a ZIP.',
+      },
+      {
+        question: 'What is the difference between Split PDF and Extract Pages?',
+        answer:
+          'Split PDF produces several files that together cover the pages you list. Extract Pages produces one new file containing only the pages you pick.',
+      },
+      {
+        question: 'Can ranges overlap or skip pages?',
+        answer:
+          'Yes. Each comma-separated range becomes its own file, so “1-2, 2-3” repeats page 2 and “1, 5” leaves pages 2–4 out.',
+      },
+      { question: 'Is the PDF uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'remove-pages': {
+    title: 'Delete pages from PDF — remove pages online free | OmniTool',
+    description:
+      'Remove unwanted pages from a PDF by typing their numbers, such as 2, 5-7. Everything else stays untouched. Runs in your browser.',
+    steps: [
+      'Add a PDF.',
+      'Type the pages to delete, using commas and ranges, for example 2, 5-7.',
+      'Select Remove Pages Now, then download the shorter file.',
+    ],
+    faq: [
+      {
+        question: 'Can I undo a removal?',
+        answer:
+          'Your original file is never modified — the tool creates a new copy without the pages. Keep the original if you might need those pages again.',
+      },
+      {
+        question: 'Why can’t I remove every page?',
+        answer: 'A PDF must have at least one page, so the tool stops you from deleting all of them.',
+      },
+      {
+        question: 'Does removing pages delete their content from the file?',
+        answer:
+          'Yes. The removed pages are not copied into the new document, so their text and images are not in it.',
+      },
+    ],
+  },
+  'extract-pages': {
+    title: 'Extract pages from PDF — save selected pages | OmniTool',
+    description:
+      'Pull chosen pages out of a PDF into a new file, using ranges such as 1-3, 7, 10-12. Free, private, and nothing is uploaded.',
+    steps: [
+      'Add a PDF.',
+      'Type the pages to keep, for example 1-3, 7, 10-12.',
+      'Select Extract Pages Now, then download the new PDF.',
+    ],
+    faq: [
+      {
+        question: 'In what order are the extracted pages saved?',
+        answer: 'In their original document order, whatever order you type them in.',
+      },
+      {
+        question: 'How is this different from Split PDF?',
+        answer:
+          'Extract Pages gives you one file with the pages you pick. Split PDF breaks a document into several files.',
+      },
+      { question: 'Is my file uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'organize-pdf': {
+    title: 'Organize PDF — reorder and delete PDF pages | OmniTool',
+    description:
+      'See every page of a PDF as a thumbnail, drag pages into a new order, delete the ones you do not need, and save. Runs in your browser.',
+    steps: [
+      'Add a PDF; each page appears as a thumbnail.',
+      'Drag thumbnails to reorder them, and select the bin icon on a page to delete it.',
+      'Select Save PDF Now, then download the reorganised PDF.',
+    ],
+    faq: [
+      {
+        question: 'Can I reorder pages on a phone?',
+        answer: 'Yes. Touch and hold a thumbnail, then drag it to its new position.',
+      },
+      {
+        question: 'Do thumbnails take long for big files?',
+        answer:
+          'Each page is rendered in your browser, so a document with hundreds of pages takes a little while to appear. Nothing is uploaded while it does.',
+      },
+      {
+        question: 'How do I rotate a page?',
+        answer: 'Use Rotate PDF, which turns individual pages in 90° steps. Organize PDF reorders and deletes pages.',
+      },
+    ],
+  },
+  'rotate-pdf': {
+    title: 'Rotate PDF — turn pages and save permanently | OmniTool',
+    description:
+      'Rotate the pages you choose by 90° steps from a preview and save the corrected PDF. Free, no sign-up, and the file stays on your device.',
+    steps: [
+      'Add a PDF; page previews appear.',
+      'Hover over or tap a page and select its rotate icon; each click turns it 90° clockwise.',
+      'Select Save PDF Now, then download the rotated PDF.',
+    ],
+    faq: [
+      {
+        question: 'Is the rotation permanent?',
+        answer:
+          'Yes. The new orientation is saved in the file, so it opens the right way up in every PDF reader.',
+      },
+      {
+        question: 'Does rotating reduce quality?',
+        answer: 'No. Only the page’s rotation setting changes; text and images are untouched.',
+      },
+      { question: 'Is my PDF uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+
+  // ------------------------------------------------------------- PDF · Optimize
+  'compress-pdf': {
+    title: 'Compress PDF — reduce PDF file size losslessly | OmniTool',
+    description:
+      'Shrink a PDF without losing quality by repacking its internal structure. See the real before-and-after size. Runs in your browser.',
+    steps: [
+      'Add one or more PDFs.',
+      'Select Compress PDF.',
+      'Check the before-and-after size shown for each file, then download.',
+    ],
+    faq: [
+      {
+        question: 'How much smaller will my PDF get?',
+        answer:
+          'It depends on how the file was made. PDFs from older or less efficient software often shrink noticeably. Files that are already well optimised, or that are mostly scanned images, may not shrink at all — the tool then tells you so and gives you the original back rather than a larger file.',
+      },
+      {
+        question: 'Does compression reduce quality?',
+        answer:
+          'No. This is lossless: objects are packed into compressed streams and unused data is dropped, but images are not re-encoded and text is not altered.',
+      },
+      {
+        question: 'Why didn’t my scanned PDF get smaller?',
+        answer:
+          'A scan is essentially a set of photos. Making it much smaller requires lowering the image quality, which this tool deliberately does not do.',
+      },
+      { question: 'Is the file uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'repair-pdf': {
+    title: 'Repair PDF — recover pages from a damaged file | OmniTool',
+    description:
+      'Rebuild a corrupt or damaged PDF and recover every page that can still be read, with a report of any that could not. Free and private.',
+    steps: [
+      'Add the PDF that will not open properly.',
+      'Select Repair PDF.',
+      'Read the report of how many pages were recovered, then download the rebuilt file.',
+    ],
+    faq: [
+      {
+        question: 'What kinds of damage can it fix?',
+        answer:
+          'Files with a broken cross-reference table, a truncated ending or some unreadable objects. The file is re-read leniently and every page that still parses is copied into a fresh, well-formed PDF.',
+      },
+      {
+        question: 'What can’t it fix?',
+        answer:
+          'If the page structure itself is gone — for example a file that is mostly zeros, or only the first few kilobytes of a download — there is nothing left to recover, and the tool says so.',
+      },
+      {
+        question: 'Will form fields and bookmarks survive?',
+        answer:
+          'Page content is recovered; document-level extras such as bookmarks and the outline may not be, because they are often what was damaged.',
+      },
+    ],
+  },
+  'ocr-pdf': {
+    title: 'OCR PDF — extract text from scanned PDFs & images | OmniTool',
+    description:
+      'Recognise text in a scanned PDF or photo with Tesseract OCR and download it as plain text. English, up to 30 pages, in your browser.',
+    steps: [
+      'Add a scanned PDF or an image (JPG or PNG).',
+      'Select Extract Text Now and wait while each page is read.',
+      'Copy the recognised text or download it as a .txt file.',
+    ],
+    faq: [
+      {
+        question: 'Which languages are supported?',
+        answer: 'English. Other languages are recognised poorly or not at all with the English model.',
+      },
+      {
+        question: 'Is there a page limit?',
+        answer:
+          'Up to 30 pages per run, because recognition takes a few seconds per page and holds every page image in memory. Split longer documents first.',
+      },
+      {
+        question: 'Do I get a searchable PDF back?',
+        answer:
+          'No — you get the recognised text as a .txt file. To edit the text in Word, paste it into a document; PDF to Word only works on PDFs that already have a text layer.',
+      },
+      {
+        question: 'Is my document uploaded?',
+        answer:
+          'No. Recognition runs in your browser. The first time, your browser downloads the OCR engine and English language data from the jsDelivr CDN; your document itself is never sent.',
+      },
+    ],
+  },
+  'compare-pdf': {
+    title: 'Compare PDF — find differences between two PDFs | OmniTool',
+    description:
+      'Upload an original and a revised PDF to see every word that was added or removed, highlighted in place. Runs in your browser.',
+    steps: [
+      'Choose the original PDF and the revised PDF.',
+      'Select Compare PDFs.',
+      'Read the summary of words added and removed, with each change highlighted in the text.',
+    ],
+    faq: [
+      {
+        question: 'What exactly is compared?',
+        answer:
+          'The text of the two documents, word by word. Changes to layout, fonts, colours or images are not detected.',
+      },
+      {
+        question: 'Can it compare scanned PDFs?',
+        answer:
+          'Not directly: a scan has no text layer. Run both files through OCR PDF first, then compare the results with a text diff.',
+      },
+      { question: 'Are the PDFs uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+
+  // --------------------------------------------------------- PDF · Convert to PDF
+  'jpg-to-pdf': {
+    title: 'JPG to PDF — convert images to PDF free | OmniTool',
+    description:
+      'Combine JPG, PNG or WebP images into one PDF, one image per page. Runs in your browser, so your photos are never uploaded.',
+    steps: [
+      'Add one or more JPG, PNG or WebP images.',
+      'Check the order: images become pages in the order they are listed.',
+      'Select Convert to PDF, then download the file.',
+    ],
+    faq: [
+      {
+        question: 'Can I put several images into one PDF?',
+        answer: 'Yes. Every image you add becomes one page of the same PDF.',
+      },
+      {
+        question: 'Will my photos lose quality?',
+        answer:
+          'No. JPG and PNG images are embedded as they are, without re-compression; WebP images are converted to lossless PNG, because PDF cannot hold WebP. Each image is scaled to fit an A4 page.',
+      },
+      { question: 'Are my images uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'word-to-pdf': {
+    title: 'Word to PDF — convert .docx in your browser, free | OmniTool',
+    description:
+      'Convert Word documents to PDF without uploading them. Headings, lists and tables are kept, and the text stays selectable. Free, no sign-up.',
+    steps: [
+      'Drop one or more .docx files onto the box above.',
+      'Choose the page size, orientation and margin you want.',
+      'Select Convert to PDF, then save the result.',
+    ],
+    faq: [
+      {
+        question: 'Are my documents uploaded anywhere?',
+        answer:
+          'No. The conversion runs entirely in your browser, so the file never leaves your machine. The byte counter at the top of the page measures exactly this.',
+      },
+      {
+        question: 'Can it convert old .doc files?',
+        answer:
+          'Only .docx. The older .doc format is binary with no practical browser-side reader. Open it in Word or LibreOffice and save it as .docx first.',
+      },
+      {
+        question: 'Will the PDF look exactly like the Word document?',
+        answer:
+          'Not exactly. Text, headings, lists, bold and italic, and tables are reproduced, and the text stays selectable and searchable. Images, precise positioning and unusual fonts are not carried over.',
+      },
+      {
+        question: 'Is there a file size limit?',
+        answer:
+          'No account limits. The practical ceiling is your browser memory — files up to about 200 MB are accepted, and you can convert several at once.',
+      },
+    ],
+  },
+  'excel-to-pdf': {
+    title: 'Excel to PDF — convert .xlsx and .csv in your browser | OmniTool',
+    description:
+      'Turn spreadsheets into clean PDF tables without uploading them. One section per worksheet, headers repeated on every page. Free and private.',
+    steps: [
+      'Drop .xlsx or .csv files onto the box above.',
+      'Pick a page size and say whether the first row is a header.',
+      'Select Convert to PDF, then save the result.',
+    ],
+    faq: [
+      {
+        question: 'Does it keep my formulas and formatting?',
+        answer:
+          'Formulas are rendered as their calculated values, which is what a printed table should show. Cell colours and fonts are replaced by one consistent table style.',
+      },
+      {
+        question: 'What happens to multiple worksheets?',
+        answer:
+          'Each worksheet becomes its own section, titled with the sheet name. By default every sheet starts on a new page, which you can turn off.',
+      },
+      {
+        question: 'My table is too wide for the page.',
+        answer:
+          'Switch the orientation to landscape. Long cell values wrap rather than being cut off, so wide tables stay readable either way.',
+      },
+      {
+        question: 'Is the spreadsheet uploaded to a server?',
+        answer:
+          'No. The file is read and rendered by your own browser. Nothing is transmitted, which the byte counter on this page shows live.',
+      },
+    ],
+  },
+  'html-to-pdf': {
+    title: 'HTML to PDF — convert .html files to PDF | OmniTool',
+    description:
+      'Convert .html files into PDFs with selectable text. Headings, lists and tables are kept. Runs in your browser, so local files stay local.',
+    steps: [
+      'Drop one or more .html files onto the box above.',
+      'Choose the page size, orientation and margin.',
+      'Select Convert to PDF, then download.',
+    ],
+    faq: [
+      {
+        question: 'Can I convert a web page by its URL?',
+        answer:
+          'No. Save the page as an .html file first (Ctrl+S or ⌘S in most browsers), then convert the file. For an exact visual copy of a live page, your browser’s Print → Save as PDF is the better choice.',
+      },
+      {
+        question: 'Are CSS styles and images kept?',
+        answer:
+          'No. The document structure — headings, paragraphs, lists, bold and italic, links and tables — is laid out as clean, selectable text. Stylesheets, images and scripts are ignored.',
+      },
+      { question: 'Is my HTML file uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'scan-to-pdf': {
+    title: 'Scan to PDF — use your camera as a document scanner | OmniTool',
+    description:
+      'Photograph pages with your phone or webcam and turn them into one PDF, without installing a scanner app. Photos stay on your device.',
+    steps: [
+      'Allow the page to use your camera when the browser asks.',
+      'Capture each page in turn; remove any shot you do not want.',
+      'Select Create PDF from Scans, then download the scanned document.',
+    ],
+    faq: [
+      {
+        question: 'Why does it need camera permission?',
+        answer:
+          'To show the live camera view so you can capture pages. The images are kept in the page’s memory and are never uploaded.',
+      },
+      {
+        question: 'Can I search the text in the scanned PDF?',
+        answer: 'Not yet — each page is a photo. Run the PDF through OCR PDF to extract its text.',
+      },
+      {
+        question: 'Which camera is used on a phone?',
+        answer: 'Whichever your browser offers by default; most phones let you switch in the permission prompt.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------- PDF · Convert from PDF
+  'pdf-to-jpg': {
+    title: 'PDF to JPG — convert every PDF page to an image | OmniTool',
+    description:
+      'Turn each page of a PDF into a high-resolution JPG and download them one by one or as a ZIP. Free, and the PDF never leaves your device.',
+    steps: [
+      'Add a PDF.',
+      'Select Convert PDF to JPG; every page is rendered as an image.',
+      'Download single pages, or all of them together as a ZIP.',
+    ],
+    faq: [
+      {
+        question: 'What resolution are the images?',
+        answer:
+          'Pages are rendered at twice their on-screen size — about 144 DPI, or roughly 1190 × 1684 pixels for an A4 page — and saved as JPG at 90% quality.',
+      },
+      {
+        question: 'Can I get PNG instead of JPG?',
+        answer: 'Not at the moment; the output is JPG.',
+      },
+      {
+        question: 'Is there a page limit?',
+        answer:
+          'No fixed limit. Every page is converted; very long documents take longer and use more memory, especially on phones.',
+      },
+      { question: 'Is my PDF uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'pdf-to-word': {
+    title: 'PDF to Word — get an editable .docx, free | OmniTool',
+    description:
+      'Extract the text from a PDF into a real, editable Word document. Runs in your browser, so the PDF is never uploaded. Free, no sign-up.',
+    steps: [
+      'Drop a PDF onto the box above.',
+      'Choose a font, and whether to detect headings and keep page breaks.',
+      'Select Convert to Word, then save the .docx.',
+    ],
+    faq: [
+      {
+        question: 'How faithful is the conversion?',
+        answer:
+          'You get the text in reading order, with headings detected by font size and paragraphs preserved — an editable document rather than a pixel-perfect copy. Multi-column layouts, images and exact positioning are not reproduced.',
+      },
+      {
+        question: 'It says no text was found.',
+        answer:
+          'The PDF is almost certainly a scan: a picture of a page with no text layer. Run it through the OCR PDF tool to get its text.',
+      },
+      {
+        question: 'Is the file uploaded?',
+        answer:
+          'No. Both the text extraction and the Word file are produced in your browser, and nothing is sent to a server.',
+      },
+      {
+        question: 'How are headings detected?',
+        answer:
+          'The most common text size in the document is treated as body text, and lines noticeably larger than that become Heading 1 or Heading 2. Switch it off if it guesses wrong for your document.',
+      },
+    ],
+  },
+  'pdf-to-excel': {
+    title: 'PDF to Excel — pull tables into a spreadsheet, free | OmniTool',
+    description:
+      'Detect rows and columns in a PDF and export them to .xlsx or CSV. Runs in your browser, so the PDF is never uploaded. Free, no sign-up.',
+    steps: [
+      'Drop a PDF onto the box above.',
+      'Choose Excel or CSV, and whether each page becomes its own worksheet.',
+      'Adjust column sensitivity if the columns come out wrong, then export.',
+    ],
+    faq: [
+      {
+        question: 'Why are my columns split incorrectly?',
+        answer:
+          'A PDF does not store tables as tables — it stores text at coordinates, and the columns are inferred from where that text sits. Raise the column sensitivity to merge columns that were wrongly split, or lower it to separate columns that were wrongly merged.',
+      },
+      {
+        question: 'Which PDFs convert best?',
+        answer:
+          'Tables with consistent column alignment and one line per row. Merged cells, text that wraps inside a cell, and nested tables are where the inference struggles.',
+      },
+      {
+        question: 'It found no text at all.',
+        answer: 'The PDF is a scan with no text layer. Run OCR PDF on it first to get its text.',
+      },
+      {
+        question: 'Is my PDF uploaded?',
+        answer:
+          'No. The text extraction and the spreadsheet are both produced in your browser, and nothing is transmitted.',
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------- PDF · Edit
+  'crop-pdf': {
+    title: 'Crop PDF — trim margins off every page | OmniTool',
+    description:
+      'Trim white space or unwanted borders from every page of a PDF by setting margins in millimetres. Free, private, nothing uploaded.',
+    steps: [
+      'Add one or more PDFs.',
+      'Enter how many millimetres to trim from the top, right, bottom and left.',
+      'Select Crop PDF, then download the cropped file.',
+    ],
+    faq: [
+      {
+        question: 'Is the cropped content deleted?',
+        answer:
+          'No. Cropping sets a smaller visible area for each page; the content outside it is hidden by PDF readers but still in the file. Do not use cropping to remove sensitive information.',
+      },
+      {
+        question: 'Can I crop pages differently?',
+        answer: 'Not yet — the same margins are applied to every page of the document.',
+      },
+      {
+        question: 'How big is a millimetre in the PDF?',
+        answer:
+          'PDFs measure in points, and 1 mm is 72 ÷ 25.4 ≈ 2.83 points. An A4 page is 210 × 297 mm, so a 10 mm margin on each side leaves 190 × 277 mm.',
+      },
+    ],
+  },
+  'add-page-numbers': {
+    title: 'Add page numbers to PDF — free and private | OmniTool',
+    description:
+      'Stamp page numbers on a PDF. Choose the position, the starting number and which pages to number. Runs in your browser; nothing uploaded.',
+    steps: [
+      'Add a PDF.',
+      'Pick the vertical and horizontal position, the first number, and whether to number all pages or a range.',
+      'Select Add Page Numbers, then download the numbered PDF.',
+    ],
+    faq: [
+      {
+        question: 'Can I start numbering from a number other than 1?',
+        answer: 'Yes. Set the starting number, for example to continue numbering from a previous document.',
+      },
+      {
+        question: 'Can I skip the cover page?',
+        answer: 'Yes. Choose custom pages and enter a range such as 2-20.',
+      },
+      { question: 'Is my PDF uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'add-watermark': {
+    title: 'Add watermark to PDF — stamp text on every page | OmniTool',
+    description:
+      'Overlay a text watermark such as DRAFT or CONFIDENTIAL diagonally across every page of a PDF. Free, private, and nothing is uploaded.',
+    steps: [
+      'Add a PDF.',
+      'Type the watermark text, for example DRAFT or CONFIDENTIAL.',
+      'Select Add Watermark, then download the watermarked PDF.',
+    ],
+    faq: [
+      {
+        question: 'Can someone remove the watermark?',
+        answer:
+          'A text watermark is drawn onto each page, but anyone with a PDF editor can delete it. It discourages casual copying; it is not a security measure.',
+      },
+      {
+        question: 'Can I use an image as the watermark?',
+        answer: 'Not at the moment — the watermark is text.',
+      },
+      { question: 'Is my PDF uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'edit-pdf': {
+    title: 'Annotate PDF — add text, drawings and highlights | OmniTool',
+    description:
+      'Add text boxes, freehand drawings, highlights and images to a PDF with the built-in PDF.js editor, then download it. No upload, no sign-up.',
+    steps: [
+      'Open a PDF; it loads into the built-in viewer.',
+      'Use the editor buttons in the viewer toolbar to add text, draw, highlight or insert an image.',
+      'Use the viewer’s download button to save a copy with your annotations.',
+    ],
+    faq: [
+      {
+        question: 'Can I edit the existing text of the PDF?',
+        answer:
+          'No. You can add annotations on top of the page, but the original text cannot be changed here.',
+      },
+      {
+        question: 'Will my annotations show in other PDF readers?',
+        answer:
+          'Yes. They are saved as standard PDF annotations, which Acrobat, Preview and browsers display.',
+      },
+      { question: 'Is my PDF uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+
+  // ---------------------------------------------------------------- PDF · Security
+  'protect-pdf': {
+    title: 'Protect PDF with password — AES-256 encryption | OmniTool',
+    description:
+      'Password-protect a PDF with AES-256 encryption and choose whether printing, copying and editing are allowed. Encrypted in your browser.',
+    steps: [
+      'Add a PDF.',
+      'Enter a password twice, and choose whether printing, copying and editing are allowed.',
+      'Select Encrypt PDF, then download the protected file.',
+    ],
+    faq: [
+      {
+        question: 'How strong is the protection?',
+        answer:
+          'The file is encrypted with AES-256, the strongest method the PDF standard defines. Its real strength depends on your password: a long passphrase is far harder to guess than a short word.',
+      },
+      {
+        question: 'What if I forget the password?',
+        answer:
+          'It cannot be recovered — not by us, since we never see it or the file. Keep an unprotected copy or store the password somewhere safe.',
+      },
+      {
+        question: 'Are the printing and copying restrictions enforceable?',
+        answer:
+          'They are honoured by mainstream readers such as Acrobat and browsers, but some tools ignore them. The open password is what actually keeps the content private.',
+      },
+      {
+        question: 'Is my PDF or password sent anywhere?',
+        answer:
+          'No. Encryption happens in your browser; neither the document nor the password is transmitted.',
+      },
+    ],
+  },
+  'unlock-pdf': {
+    title: 'Unlock PDF — remove a password you know | OmniTool',
+    description:
+      'Remove the password from a PDF you are allowed to open, and save an unprotected copy. Runs in your browser. Does not crack passwords.',
+    steps: [
+      'Add the password-protected PDF.',
+      'Enter its password.',
+      'Select Unlock PDF, then download the copy without a password.',
+    ],
+    faq: [
+      {
+        question: 'Can it unlock a PDF if I don’t know the password?',
+        answer:
+          'No. You need the password to open the file. This tool removes protection from documents you are already entitled to open; it does not guess or crack passwords.',
+      },
+      {
+        question: 'Does unlocking change the content?',
+        answer: 'No. The pages are saved unchanged, just without encryption.',
+      },
+      { question: 'Is the password sent anywhere?', answer: 'No. Decryption happens in your browser.' },
+    ],
+  },
+  'sign-pdf': {
+    title: 'Sign PDF — draw your signature on a document | OmniTool',
+    description:
+      'Draw a signature with your mouse or finger and stamp it onto the last page of a PDF. Free, no account, and the document stays on your device.',
+    steps: [
+      'Add the PDF to sign.',
+      'Draw your signature in the box; select Clear to try again.',
+      'Select Sign Document; the signature is placed at the bottom left of the last page. Download the signed copy.',
+    ],
+    faq: [
+      {
+        question: 'Is this a legally binding electronic signature?',
+        answer:
+          'It adds an image of your handwritten signature. Whether that is acceptable depends on the document and your jurisdiction. It is not a certificate-based digital signature, so it does not prove who signed or detect later changes.',
+      },
+      {
+        question: 'Can I choose where the signature goes?',
+        answer: 'Not yet. It is placed at the bottom left of the last page.',
+      },
+      { question: 'Is my document uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+
+  // ------------------------------------------------------------------------ Image
+  'image-resizer': {
+    title: 'Image resizer — resize JPG or PNG to exact pixels | OmniTool',
+    description:
+      'Resize a JPG or PNG to exact pixel dimensions, with the aspect ratio locked or free. Runs in your browser, so the image is never uploaded.',
+    steps: [
+      'Add a JPG or PNG image.',
+      'Type the new width or height; keep “Lock aspect ratio” on to avoid stretching.',
+      'Select Resize Image, then download the resized image.',
+    ],
+    faq: [
+      {
+        question: 'Will enlarging an image make it sharper?',
+        answer:
+          'No. Enlarging adds pixels by interpolation, so the image gets bigger but not more detailed.',
+      },
+      {
+        question: 'What format is the output?',
+        answer: 'JPG images stay JPG; everything else is saved as PNG.',
+      },
+      { question: 'Is my image uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'image-compressor': {
+    title: 'Image compressor — reduce JPG and PNG file size | OmniTool',
+    description:
+      'Compress a JPG or PNG with an adjustable quality setting and see exactly how many kilobytes you save. Runs in your browser.',
+    steps: [
+      'Add a JPG or PNG image.',
+      'Move the quality slider: lower quality gives a smaller file.',
+      'Select Compress Image Now, compare the sizes, then download.',
+    ],
+    faq: [
+      {
+        question: 'What quality setting should I use?',
+        answer:
+          'Around 70–80% is usually indistinguishable from the original for photos while saving a large share of the size. Go lower for thumbnails; stay higher for images with fine text.',
+      },
+      {
+        question: 'Is compression lossy?',
+        answer: 'Yes. Reducing quality discards detail, which is how the file gets smaller. Keep your original.',
+      },
+      { question: 'Is my image uploaded?', answer: NOT_UPLOADED },
+    ],
+  },
+  'background-remover': {
+    title: 'Remove background from image — free, in your browser | OmniTool',
+    description:
+      'Cut the background out of a photo with an AI model that runs in your browser, and download a transparent PNG. No upload, no sign-up.',
+    steps: [
+      'Add a JPG or PNG photo.',
+      'Wait while the model separates the subject from the background; the first run downloads the model.',
+      'Download the result as a transparent PNG.',
+    ],
+    faq: [
+      {
+        question: 'Is my photo uploaded to remove the background?',
+        answer:
+          'No. The model runs in your browser. On first use your browser downloads the model files from IMG.LY’s CDN (staticimgly.com); your photo itself is never sent.',
+      },
+      {
+        question: 'Why is the first run slow?',
+        answer:
+          'The model has to be downloaded once. Later runs reuse the copy your browser has cached and are much faster.',
+      },
+      {
+        question: 'What photos work best?',
+        answer:
+          'A clear subject — a person, product or animal — that stands out from its background. Fine hair, glass and low-contrast edges are the hardest cases.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------- Generate
+  'media-downloader': {
+    title: 'Extract images and videos from a web page | OmniTool',
+    description:
+      'Paste the address of a public web page to list the images and video files it links to, then save the ones you need. No login pages.',
+    steps: [
+      'Paste the full address of a public web page.',
+      'Select Extract Media; our server fetches that page for you.',
+      'Preview the images and video files found, and download the ones you want.',
+    ],
+    faq: [
+      {
+        question: 'Does it work with Instagram, Facebook, TikTok or YouTube?',
+        answer:
+          'No. Those platforms require a login or stream video in ways this tool does not bypass. It works with ordinary public pages that link directly to image and video files.',
+      },
+      {
+        question: 'What is sent to your server?',
+        answer:
+          'Only the address you type. Our server fetches that public page because browsers block one site from reading another directly. Nothing from your device is sent.',
+      },
+      {
+        question: 'Am I allowed to download what it finds?',
+        answer:
+          'Finding a file does not grant you rights to it. Only download and reuse media you own or have permission to use.',
+      },
+    ],
+  },
+};
+
+export function getToolContent(id: string): ToolContent | undefined {
+  return TOOL_CONTENT[id];
+}

@@ -1,30 +1,14 @@
-import { getToolById } from '@/lib/toolsConfig';
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import ProtectPDFClient from '@/components/tools/ProtectPDFClient';
-import { Metadata } from 'next';
+import { toolPage } from '@/lib/tools/page';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tool = getToolById('protect-pdf');
-  return constructMetadata({
-    title: `${tool?.name} Online - Encrypt PDF with Password for Free | OmniTool`,
-    description: tool?.description || 'Protect your PDF online for free. Encrypt your document with a strong password to prevent unauthorized access. Secure, reliable, and easy.',
-    canonical: tool?.path,
-  });
-}
+const { tool, metadata } = toolPage('protect-pdf');
+export { metadata };
 
-export default function ProtectPDFPage() {
-  const tool = getToolById('protect-pdf');
-  const schema = tool ? generateSoftwareSchema(tool) : null;
-
+export default function ProtectPdfPage() {
   return (
-    <>
-      {schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      )}
+    <ToolShell tool={tool}>
       <ProtectPDFClient />
-    </>
+    </ToolShell>
   );
 }

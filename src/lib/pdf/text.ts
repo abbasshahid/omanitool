@@ -22,16 +22,9 @@ export interface PageText {
   height: number;
 }
 
-/**
- * pdf.js ships as an ES module and needs its worker configured before use. The
- * worker file is served from /public, so this works offline and costs no
- * third-party request.
- */
-export async function loadPdfJs() {
-  const pdfjs = await import('pdfjs-dist');
-  pdfjs.GlobalWorkerOptions.workerSrc = '/lib/pdfjs/build/pdf.worker.mjs';
-  return pdfjs;
-}
+// Worker setup lives in ./pdfjs so every tool shares one version-matched copy.
+import { loadPdfJs } from './pdfjs';
+export { loadPdfJs };
 
 export async function extractPages(
   data: ArrayBuffer,

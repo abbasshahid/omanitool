@@ -1,30 +1,14 @@
-import { getToolById } from '@/lib/toolsConfig';
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import SplitPDFClient from '@/components/tools/SplitPDFClient';
-import { Metadata } from 'next';
+import { toolPage } from '@/lib/tools/page';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tool = getToolById('split-pdf');
-  return constructMetadata({
-    title: `${tool?.name} Online - Extract Pages from PDF for Free | OmniTool`,
-    description: tool?.description || 'Split PDF files online for free. Extract specific pages or split every page into separate files. Secure and easy to use.',
-    canonical: tool?.path,
-  });
-}
+const { tool, metadata } = toolPage('split-pdf');
+export { metadata };
 
-export default function SplitPDFPage() {
-  const tool = getToolById('split-pdf');
-  const schema = tool ? generateSoftwareSchema(tool) : null;
-
+export default function SplitPdfPage() {
   return (
-    <>
-      {schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      )}
+    <ToolShell tool={tool}>
       <SplitPDFClient />
-    </>
+    </ToolShell>
   );
 }

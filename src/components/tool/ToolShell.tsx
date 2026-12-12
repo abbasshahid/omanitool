@@ -1,28 +1,39 @@
 import Link from 'next/link';
 import { Check, ChevronRight, ShieldCheck } from 'lucide-react';
 import { getCategory, getRelatedTools, toolPath, type Tool } from '@/lib/tools/registry';
-import { generateFaqSchema, generateSoftwareSchema } from '@/lib/seo';
+import { generateBreadcrumbSchema, generateFaqSchema, generateSoftwareSchema } from '@/lib/seo';
+import { getToolContent, type ToolFaq } from '@/lib/tools/content';
 import UplinkMeter from '@/components/layout/UplinkMeter';
 import AdSlot from '@/components/ads/AdSlot';
 
-export interface ToolFaq {
-  question: string;
-  answer: string;
-}
+export type { ToolFaq };
 
 interface ToolShellProps {
   tool: Tool;
   /** The interactive part of the page. */
   children: React.ReactNode;
-  /** Ordered steps, shown as a numbered list because the order genuinely matters. */
+  /** Ordered steps. Defaults to the tool's entry in `content.ts`. */
   steps?: string[];
+  /** Defaults to the tool's entry in `content.ts`. */
   faq?: ToolFaq[];
   /** Overrides the default note about where processing happens. */
   privacyNote?: string;
 }
 
-export default function ToolShell({ tool, children, steps, faq, privacyNote }: ToolShellProps) {
+export default function ToolShell({ tool, children, steps: stepsProp, faq: faqProp, privacyNote }: ToolShellProps) {
+  const content = getToolContent(tool.id);
+  const steps = stepsProp ?? content?.steps;
+  const faq = faqProp ?? content?.faq;
   const category = getCategory(tool.category);
+  const categoryPath = `/tools/category/${category.id}`;
+  // Only claim what holds for this tool: tools that fetch a model or engine
+  // from a CDN do not work offline on first use.
+  const checks = [
+    'No upload',
+    'No account',
+    'Free, no usage quota',
+    ...(tool.remoteAssets ? [] : ['Works offline once loaded']),
+  ];
   const related = getRelatedTools(tool);
   const Icon = tool.icon;
 
@@ -33,6 +44,18 @@ export default function ToolShell({ tool, children, steps, faq, privacyNote }: T
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(generateSoftwareSchema({ ...tool, path: toolPath(tool) })),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            generateBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: `${category.label} tools`, path: categoryPath },
+              { name: tool.name, path: toolPath(tool) },
+            ]),
+          ),
         }}
       />
       {faq && faq.length > 0 && (
@@ -52,8 +75,8 @@ export default function ToolShell({ tool, children, steps, faq, privacyNote }: T
           </li>
           <ChevronRight className="size-3" aria-hidden />
           <li>
-            <Link href={`/tools/category/${category.id}`} className="transition-colors hover:text-[var(--text)]">
-              {category.label}
+            <Link href={categoryPath} className="transition-colors hover:text-[var(--text)]">
+              {category.label} tools
             </Link>
           </li>
           <ChevronRight className="size-3" aria-hidden />
@@ -104,7 +127,7 @@ export default function ToolShell({ tool, children, steps, faq, privacyNote }: T
           {/* --------------------------------------------------------------- faq */}
           {faq && faq.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-lg font-bold">Questions</h2>
+              <h2 className="text-lg font-bold">{tool.name}: common questions</h2>
               <div className="mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]">
                 {faq.map((entry) => (
                   <details key={entry.question} className="group py-3">
@@ -134,9 +157,14 @@ export default function ToolShell({ tool, children, steps, faq, privacyNote }: T
                   ? 'This tool asks our server to fetch a public page for you, because browsers block cross-site requests. Only the address you type is sent — nothing from your device.'
                   : 'Your browser opens the file from your own disk and does the work there. Nothing is transmitted, so there is no copy of your document for us to store, read, hand over or lose.')}
             </p>
+            {tool.remoteAssets && (
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-subtle)]">
+                On first use your browser downloads {tool.remoteAssets}. That is a download only — your file is not sent.
+              </p>
+            )}
             {!tool.usesNetwork && (
               <ul className="mt-3 flex flex-col gap-1.5 border-t border-[var(--border)] pt-3">
-                {['No upload', 'No account', 'No file size limit', 'Works offline'].map((item) => (
+                {checks.map((item) => (
                   <li key={item} className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                     <Check className="size-3.5 shrink-0 text-[var(--live)]" />
                     {item}

@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <div className="container mx-auto max-w-4xl px-4 py-16">
       <div className="text-center mb-16">
         <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4">Privacy Policy</h1>
-        <p className="text-[var(--color-text-muted)] text-lg">Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+        <p className="text-[var(--color-text-muted)] text-lg">Last updated: December 12, 2026</p>
       </div>
 
       <div className="prose prose-invert max-w-none space-y-12">
@@ -28,6 +28,22 @@ export default function PrivacyPage() {
 
         <section>
           <div className="flex items-center gap-3 mb-4">
+            <FileText className="w-6 h-6 text-emerald-500" />
+            <h2 className="text-2xl font-bold text-[var(--color-text-main)] m-0">Files You Open in Our Tools</h2>
+          </div>
+          <p className="text-[var(--color-text-muted)] leading-relaxed">
+            The PDF and image tools process files inside your web browser, on your own device. The
+            files are not uploaded to our servers, and we do not store, read or keep copies of them.
+            OCR PDF and Background Remover download their recognition engine or model from a
+            third-party content delivery network (jsDelivr and IMG.LY respectively) the first time
+            you use them; that is a download to your browser, and your file is not sent. The Page
+            Media Extractor is the one exception that uses our server: it sends the web address you
+            type, and only that address, so our server can fetch that public page for you.
+          </p>
+        </section>
+
+        <section>
+          <div className="flex items-center gap-3 mb-4">
             <Eye className="w-6 h-6 text-emerald-500" />
             <h2 className="text-2xl font-bold text-[var(--color-text-main)] m-0">Data We Collect</h2>
           </div>
@@ -35,7 +51,7 @@ export default function PrivacyPage() {
             We do not require an account to use most of our tools. However, we may collect the following data:
           </p>
           <ul className="list-disc pl-6 text-[var(--color-text-muted)] space-y-2">
-            <li><strong>Usage Data:</strong> Information about how you use our website (via Google Analytics & Vercel Analytics).</li>
+            <li><strong>Usage Data:</strong> Aggregate page-view statistics about how our website is used (via Vercel Web Analytics).</li>
             <li><strong>Ad Interactions:</strong> Data related to advertisements shown on our platform (via Google AdSense).</li>
             <li><strong>Donation Info:</strong> If you donate, we collect your name and email to process the transaction (via Stripe). We do not store credit card details.</li>
           </ul>
@@ -61,9 +77,9 @@ export default function PrivacyPage() {
           </p>
           <ul className="list-disc pl-6 text-[var(--color-text-muted)] space-y-2">
             <li><strong>Google AdSense:</strong> To serve advertisements.</li>
-            <li><strong>Google Analytics:</strong> To understand site traffic.</li>
+            <li><strong>Vercel:</strong> To host the website and provide aggregate traffic statistics.</li>
             <li><strong>Stripe:</strong> To securely process donations.</li>
-            <li><strong>Adobe PDF Services:</strong> For advanced document processing.</li>
+            <li><strong>jsDelivr and IMG.LY:</strong> To deliver the OCR engine and the background-removal model to your browser. No files are sent to them.</li>
           </ul>
         </section>
       </div>

@@ -1,30 +1,14 @@
-import { getToolById } from '@/lib/toolsConfig';
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import EditPDFClient from '@/components/tools/EditPDFClient';
-import { Metadata } from 'next';
+import { toolPage } from '@/lib/tools/page';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tool = getToolById('edit-pdf');
-  return constructMetadata({
-    title: `${tool?.name} Online - Free PDF Editor & Annotator | OmniTool`,
-    description: tool?.description || 'Edit PDF files online for free. Add text, images, and annotations. Secure and easy to use PDF editor directly in your browser.',
-    canonical: tool?.path,
-  });
-}
+const { tool, metadata } = toolPage('edit-pdf');
+export { metadata };
 
-export default function EditPDFPage() {
-  const tool = getToolById('edit-pdf');
-  const schema = tool ? generateSoftwareSchema(tool) : null;
-
+export default function EditPdfPage() {
   return (
-    <>
-      {schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      )}
+    <ToolShell tool={tool}>
       <EditPDFClient />
-    </>
+    </ToolShell>
   );
 }

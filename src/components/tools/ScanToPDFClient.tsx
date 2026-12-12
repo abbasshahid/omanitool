@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import AdSlot from '@/components/ads/AdSlot';
 import { getToolById } from '@/lib/toolsConfig';
 import { RefreshCw, Download, Camera, SwitchCamera, X } from 'lucide-react';
 import { PDFDocument } from 'pdf-lib';
@@ -130,23 +129,14 @@ export default function ScanToPDFClient() {
   const Icon = tool.icon || Camera;
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 xl:px-8 py-10 md:py-16">
+    <div className="w-full">
       
 
       <div className="flex flex-col lg:flex-row gap-10">
         
         <div className="flex-1">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-gradient-to-br ${tool.color} shadow-lg`}>
-                <Icon className="w-6 h-6 text-white" />
-              </div>
-              {tool.name}
-            </h1>
-            <p className="text-xl text-[var(--color-text-muted)]">{tool.description}</p>
-          </div>
 
-          <div className="card-container p-6 md:p-8">
+          <div className="w-full">
             <div className="space-y-6">
               
               {isCameraActive ? (
@@ -246,10 +236,6 @@ export default function ScanToPDFClient() {
             </div>
           </div>
         </div>
-
-        <aside className="w-full lg:w-[336px] flex-shrink-0 space-y-8">
-           <AdSlot placement="sidebar" desktopOnly />
-        </aside>
 
       </div>
     </div>

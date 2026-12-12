@@ -1,30 +1,14 @@
-import { getToolById } from '@/lib/toolsConfig';
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import OCRPDFClient from '@/components/tools/OCRPDFClient';
-import { Metadata } from 'next';
+import { toolPage } from '@/lib/tools/page';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tool = getToolById('ocr-pdf');
-  return constructMetadata({
-    title: `${tool?.name} Online - Extract Text from PDF and Images for Free | OmniTool`,
-    description: tool?.description || 'Convert non-selectable PDF and images into searchable, editable text online for free. Fast, accurate, and secure browser-based OCR.',
-    canonical: tool?.path,
-  });
-}
+const { tool, metadata } = toolPage('ocr-pdf');
+export { metadata };
 
-export default function OCRPDFPage() {
-  const tool = getToolById('ocr-pdf');
-  const schema = tool ? generateSoftwareSchema(tool) : null;
-
+export default function OcrPdfPage() {
   return (
-    <>
-      {schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      )}
+    <ToolShell tool={tool}>
       <OCRPDFClient />
-    </>
+    </ToolShell>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import AdSlot from '@/components/ads/AdSlot';
 import { getToolById } from '@/lib/toolsConfig';
 import { RefreshCw, Download, FileImage, Trash2, Plus } from 'lucide-react';
 import { PDFDocument } from 'pdf-lib';
@@ -38,8 +37,19 @@ export default function JPGToPDFClient() {
 
         if (file.type === 'image/png') {
           embeddedImage = await pdfDoc.embedPng(imageBytes);
-        } else {
+        } else if (file.type === 'image/jpeg') {
           embeddedImage = await pdfDoc.embedJpg(imageBytes);
+        } else {
+          // PDF has no WebP support, so other formats are redrawn as lossless PNG.
+          const bitmap = await createImageBitmap(file);
+          const canvas = document.createElement('canvas');
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+          const png = await new Promise<Blob>((resolve, reject) =>
+            canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(`Could not read ${file.name}`))), 'image/png'),
+          );
+          embeddedImage = await pdfDoc.embedPng(await png.arrayBuffer());
         }
 
         const { width, height } = embeddedImage.scaleToFit(595, 842); // A4 roughly
@@ -74,7 +84,7 @@ export default function JPGToPDFClient() {
   const Icon = tool.icon || FileImage;
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 xl:px-8 py-10 md:py-16">
+    <div className="w-full">
       
       {/* Top Leaderboard Ad */}
 
@@ -82,17 +92,8 @@ export default function JPGToPDFClient() {
         
         {/* Main Tool Area */}
         <div className="flex-1">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4 flex items-center gap-3">
-              <div className={"p-2 rounded-lg bg-gradient-to-br " + tool.color + " shadow-lg"}>
-                <Icon className="w-6 h-6 text-white" />
-              </div>
-              {tool.name}
-            </h1>
-            <p className="text-xl text-[var(--color-text-muted)]">{tool.description}</p>
-          </div>
 
-          <div className="card-container p-6 md:p-8">
+          <div className="w-full">
             <div className="space-y-6">
               
               {/* File List */}
@@ -178,9 +179,6 @@ export default function JPGToPDFClient() {
         </div>
 
         {/* Sidebar Toolkit */}
-        <aside className="w-full lg:w-[336px] flex-shrink-0 space-y-8">
-           <AdSlot placement="sidebar" desktopOnly />
-        </aside>
 
       </div>
     </div>

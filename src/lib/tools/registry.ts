@@ -75,6 +75,12 @@ export interface Tool {
   /** True when the tool needs a server round trip. Everything else is local. */
   usesNetwork?: boolean;
   /**
+   * Set when the tool downloads code or a model from a third-party CDN at run
+   * time. The user's file still never leaves the browser, but the tool does not
+   * work offline on first use, so the page must not claim it does.
+   */
+  remoteAssets?: string;
+  /**
    * 'planned' means the entry is specified but `src/app/tools/{id}` does not
    * exist yet. Planned tools are kept out of every listing so the site never
    * links to a 404 — see the guard in registry.test.ts. Drop this field as each
@@ -140,7 +146,7 @@ const CATALOGUE: Tool[] = [
     name: 'Split PDF',
     tagline: 'Break one PDF into separate files.',
     description:
-      'Split a PDF at chosen page breaks or into fixed-size chunks. Each piece downloads as its own file, or all of them together as a ZIP.',
+      'Split a PDF into separate files every N pages or by custom page ranges. Each piece downloads on its own, or all together as a ZIP.',
     category: 'pdf',
     group: 'Organize',
     icon: SplitSquareHorizontal,
@@ -174,7 +180,7 @@ const CATALOGUE: Tool[] = [
     name: 'Organize PDF',
     tagline: 'Reorder and delete pages visually.',
     description:
-      'See every page as a thumbnail, drag them into a new order, rotate or delete individual pages, then save.',
+      'See every page as a thumbnail, drag pages into a new order, delete the ones you do not need, then save.',
     category: 'pdf',
     group: 'Organize',
     icon: LayoutGrid,
@@ -185,7 +191,7 @@ const CATALOGUE: Tool[] = [
     name: 'Rotate PDF',
     tagline: 'Turn pages the right way up.',
     description:
-      'Rotate every page or just the ones you select, in 90 degree steps, and save the corrected file.',
+      'Rotate individual pages in 90 degree steps from a page preview, then save the corrected file.',
     category: 'pdf',
     group: 'Organize',
     icon: RotateCw,
@@ -198,7 +204,7 @@ const CATALOGUE: Tool[] = [
     name: 'Compress PDF',
     tagline: 'Make a PDF smaller.',
     description:
-      'Reduce PDF file size by re-encoding images and stripping redundant data. Choose how far to push it and compare before downloading.',
+      'Shrink a PDF losslessly by packing its objects into compressed streams and dropping unused data. Shows the real before-and-after size.',
     category: 'pdf',
     group: 'Optimize',
     icon: Archive,
@@ -210,7 +216,7 @@ const CATALOGUE: Tool[] = [
     name: 'Repair PDF',
     tagline: 'Recover what is readable from a damaged PDF.',
     description:
-      'Rebuild a corrupt PDF page by page, salvaging every page that still parses and reporting the ones that do not.',
+      'Rebuild a damaged PDF and recover every page that can still be read, with a report of any page that could not be saved.',
     category: 'pdf',
     group: 'Optimize',
     icon: Wrench,
@@ -221,18 +227,19 @@ const CATALOGUE: Tool[] = [
     name: 'OCR PDF',
     tagline: 'Make scanned text selectable.',
     description:
-      'Read the text in a scanned PDF with optical character recognition and get it back as selectable, searchable text.',
+      'Recognise the text in a scanned PDF or a photo with Tesseract OCR and download it as plain text. English, up to 30 pages per run.',
     category: 'pdf',
     group: 'Optimize',
     icon: ScanText,
     keywords: ['ocr', 'scan', 'recognize', 'text', 'searchable', 'tesseract'],
+    remoteAssets: 'the Tesseract OCR engine and English language data from the jsDelivr CDN',
   },
   {
     id: 'compare-pdf',
     name: 'Compare PDF',
     tagline: 'See what changed between two PDFs.',
     description:
-      'Extract the text from two PDFs and show a word-by-word comparison, so revisions are easy to spot.',
+      'Extract the text from two PDFs and highlight every word that was added or removed between them, so revisions are easy to spot.',
     category: 'pdf',
     group: 'Optimize',
     icon: GitCompare,
@@ -279,7 +286,7 @@ const CATALOGUE: Tool[] = [
     name: 'HTML to PDF',
     tagline: 'Turn markup into a PDF page.',
     description:
-      'Paste HTML or open a .html file and render it to a PDF. Runs entirely in your browser, so local files work too.',
+      'Convert .html files into PDFs with real, selectable text. Headings, lists, links and tables are kept; images and CSS layout are not.',
     category: 'pdf',
     group: 'Convert to PDF',
     icon: Code2,
@@ -303,7 +310,7 @@ const CATALOGUE: Tool[] = [
     name: 'PDF to JPG',
     tagline: 'Save PDF pages as images.',
     description:
-      'Render each page of a PDF to a JPG or PNG at the resolution you choose, and download them individually or as a ZIP.',
+      'Render every page of a PDF as a JPG image at twice the screen resolution, and download them one by one or together as a ZIP.',
     category: 'pdf',
     group: 'Convert from PDF',
     icon: FileImage,
@@ -339,7 +346,7 @@ const CATALOGUE: Tool[] = [
     name: 'Crop PDF',
     tagline: 'Trim the margins off every page.',
     description:
-      'Drag a crop box over a page preview and apply it to the whole document, or type exact margins in millimetres.',
+      'Trim the same margins, set in millimetres, off every page of one or more PDFs. The trimmed area is hidden, not deleted.',
     category: 'pdf',
     group: 'Edit',
     icon: Crop,
@@ -372,7 +379,7 @@ const CATALOGUE: Tool[] = [
     name: 'Annotate PDF',
     tagline: 'Add text and boxes onto a page.',
     description:
-      'Place text notes, highlights and rectangles anywhere on a PDF page, then flatten them into the saved file.',
+      'Add text, freehand drawing, highlights and images to a PDF with the built-in PDF.js editor, then download the annotated copy.',
     category: 'pdf',
     group: 'Edit',
     icon: PenLine,
@@ -385,7 +392,7 @@ const CATALOGUE: Tool[] = [
     name: 'Protect PDF',
     tagline: 'Lock a PDF with a password.',
     description:
-      'Encrypt a PDF with AES-256 so it cannot be opened without the password, and optionally restrict printing and copying.',
+      'Encrypt a PDF with AES-256 so it cannot be opened without the password, and optionally restrict printing, copying and editing.',
     category: 'pdf',
     group: 'Security',
     icon: Lock,
@@ -407,7 +414,7 @@ const CATALOGUE: Tool[] = [
     name: 'Sign PDF',
     tagline: 'Draw a signature onto a document.',
     description:
-      'Draw or type a signature, place it on the page, and save the signed PDF. Nothing is sent anywhere.',
+      'Draw a signature with your mouse or finger and stamp it onto the last page of a PDF. Nothing is sent anywhere.',
     category: 'pdf',
     group: 'Security',
     icon: PenTool,
@@ -434,7 +441,7 @@ const CATALOGUE: Tool[] = [
     name: 'Image Resizer',
     tagline: 'Resize by pixels or percentage.',
     description:
-      'Set exact dimensions or scale by percentage, with the option to keep the aspect ratio. Handles many images at once.',
+      'Resize a JPG or PNG to exact pixel dimensions, with the option to keep the original aspect ratio.',
     category: 'image',
     group: 'Adjust',
     icon: Maximize2,
@@ -445,7 +452,7 @@ const CATALOGUE: Tool[] = [
     name: 'Image Compressor',
     tagline: 'Shrink images without visible loss.',
     description:
-      'Compress JPG, PNG and WebP images to a target size or quality, and see exactly how much each file saved.',
+      'Compress a JPG or PNG with an adjustable quality setting and see exactly how much smaller the file gets.',
     category: 'image',
     group: 'Adjust',
     icon: Minimize2,
@@ -469,11 +476,12 @@ const CATALOGUE: Tool[] = [
     name: 'Background Remover',
     tagline: 'Cut the background out of a photo.',
     description:
-      'Separate the subject from the background using a model that runs in your browser, and save a transparent PNG.',
+      'Separate the subject of a photo from its background with an AI model that runs in your browser, and save a transparent PNG.',
     category: 'image',
     group: 'Adjust',
     icon: Eraser,
     keywords: ['background', 'remove', 'transparent', 'cutout', 'subject'],
+    remoteAssets: 'the background-removal model from IMG.LY\u2019s CDN (staticimgly.com)',
     isPopular: true,
   },
   {
@@ -801,7 +809,7 @@ const CATALOGUE: Tool[] = [
     name: 'Page Media Extractor',
     tagline: 'List the images and video on a public page.',
     description:
-      'Fetch a public web page and list the images and video files it references, so you can save the ones you need. Pages that require a login are not supported.',
+      'Fetch a public web page and list the images and video files it links to, so you can save the ones you need. Pages behind a login and streaming platforms are not supported.',
     category: 'generator',
     group: 'Web',
     icon: Download,
@@ -842,6 +850,18 @@ export function getActiveCategories() {
   return CATEGORIES.filter((category) =>
     TOOLS.some((tool) => tool.category === category.id),
   );
+}
+
+/**
+ * A category page earns a place in the index only when it lists enough tools to
+ * be a useful hub. Below this it is still reachable and followed, but marked
+ * noindex and left out of the sitemap, so search engines are not offered a
+ * near-empty listing page.
+ */
+export const MIN_INDEXABLE_CATEGORY_TOOLS = 3;
+
+export function isIndexableCategory(category: ToolCategory) {
+  return countToolsInCategory(category) >= MIN_INDEXABLE_CATEGORY_TOOLS;
 }
 
 export function countToolsInCategory(category: ToolCategory) {

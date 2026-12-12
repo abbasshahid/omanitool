@@ -1,31 +1,14 @@
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import MediaDownloaderClient from '@/components/tools/MediaDownloaderClient';
-import { FileImage } from 'lucide-react';
+import { toolPage } from '@/lib/tools/page';
 
-export function generateMetadata() {
-  return constructMetadata({
-    title: 'Media Downloader - Extract Images & Videos from any URL',
-    description: 'Download images and videos from Instagram, Facebook, Amazon, AliExpress, and more. Free, unlimited, and high-quality media extraction.',
-    canonical: '/tools/media-downloader',
-  });
-}
+const { tool, metadata } = toolPage('media-downloader');
+export { metadata };
 
 export default function MediaDownloaderPage() {
-  const schema = generateSoftwareSchema({
-    name: 'Media Downloader',
-    description: 'Download images and videos from URLs, including Social Media and E-commerce sites.',
-    path: '/tools/media-downloader'
-  });
-
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
-      <main className="min-h-screen pb-20">
-        <MediaDownloaderClient />
-      </main>
-    </>
+    <ToolShell tool={tool}>
+      <MediaDownloaderClient />
+    </ToolShell>
   );
 }

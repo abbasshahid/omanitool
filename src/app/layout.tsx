@@ -36,11 +36,9 @@ const plexMono = IBM_Plex_Mono({
   display: 'swap',
 });
 
-export const metadata: Metadata = constructMetadata({
-  title: 'OmniTool — 55 free file tools that run in your browser',
-  description:
-    'Merge PDFs, convert images, format JSON and 50 more tools. Everything runs on your own machine, so your files are never uploaded. Free, no account, no limits.',
-});
+// Defaults for any route that sets no metadata of its own. The tool count is
+// never hard-coded: it once read "55 tools" while 29 existed.
+export const metadata: Metadata = constructMetadata();
 
 export const viewport = {
   themeColor: [

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import FileUploader from '@/components/shared/FileUploader';
-import AdSlot from '@/components/ads/AdSlot';
 import { getToolById } from '@/lib/toolsConfig';
 import { Eraser, Download, ArrowRight, RefreshCw } from 'lucide-react';
 import * as imgly from '@imgly/background-removal';
@@ -70,7 +69,7 @@ export default function BackgroundRemoverClient() {
   };
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 xl:px-8 py-10 md:py-16">
+    <div className="w-full">
       
       {/* Top Ad */}
 
@@ -78,17 +77,8 @@ export default function BackgroundRemoverClient() {
         
         {/* Main Tool Area */}
         <div className="flex-1">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[var(--color-text-main)] mb-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-gradient-to-br ${tool?.color}`}>
-                <Eraser className="w-6 h-6 text-white" />
-              </div>
-              {tool?.name}
-            </h1>
-            <p className="text-xl text-[var(--color-text-muted)]">{tool?.description}</p>
-          </div>
 
-          <div className="card-container p-6 md:p-8">
+          <div className="w-full">
             {!file ? (
               <FileUploader onFileSelect={handleFileSelect} />
             ) : (
@@ -152,24 +142,6 @@ export default function BackgroundRemoverClient() {
         </div>
 
         {/* Sidebar Toolkit & Ads */}
-        <aside className="w-full lg:w-[336px] flex-shrink-0 space-y-8">
-          
-          <div className="card-container p-6">
-            <h3 className="font-semibold text-lg text-[var(--color-text-main)] mb-4">Related Tools</h3>
-            <div className="space-y-3">
-              <a href="/tools/image-resizer" className="flex items-center justify-between p-3 rounded-lg hover:bg-[var(--color-background-base)] transition-colors group">
-                <span className="text-sm font-medium text-[var(--color-text-muted)] group-hover:text-indigo-400">Image Resizer</span>
-                <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-indigo-400" />
-              </a>
-              <a href="/tools/image-compressor" className="flex items-center justify-between p-3 rounded-lg hover:bg-[var(--color-background-base)] transition-colors group">
-                <span className="text-sm font-medium text-[var(--color-text-muted)] group-hover:text-indigo-400">Image Compressor</span>
-                <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-indigo-400" />
-              </a>
-            </div>
-          </div>
-          
-          <AdSlot placement="sidebar" desktopOnly />
-        </aside>
 
       </div>
     </div>

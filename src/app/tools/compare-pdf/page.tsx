@@ -1,30 +1,14 @@
-import { getToolById } from '@/lib/toolsConfig';
-import { constructMetadata, generateSoftwareSchema } from '@/lib/seo';
+import ToolShell from '@/components/tool/ToolShell';
 import ComparePDFClient from '@/components/tools/ComparePDFClient';
-import { Metadata } from 'next';
+import { toolPage } from '@/lib/tools/page';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tool = getToolById('compare-pdf');
-  return constructMetadata({
-    title: `${tool?.name} Online - Compare Two PDF Documents for Free | OmniTool`,
-    description: tool?.description || 'Compare two PDF documents online for free. Spot changes, differences, and revisions between PDF files easily. Secure and fast.',
-    canonical: tool?.path,
-  });
-}
+const { tool, metadata } = toolPage('compare-pdf');
+export { metadata };
 
-export default function ComparePDFPage() {
-  const tool = getToolById('compare-pdf');
-  const schema = tool ? generateSoftwareSchema(tool) : null;
-
+export default function ComparePdfPage() {
   return (
-    <>
-      {schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      )}
+    <ToolShell tool={tool}>
       <ComparePDFClient />
-    </>
+    </ToolShell>
   );
 }
