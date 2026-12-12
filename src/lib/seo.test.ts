@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import sitemap from '@/app/sitemap';
 import robots from '@/app/robots';
 import { constructMetadata, generateSoftwareSchema, SITE_URL } from '@/lib/seo';
+import { getAllPosts } from '@/lib/blog';
 import { TOOL_CONTENT } from '@/lib/tools/content';
 import {
   CATALOGUE_ALL,
@@ -185,5 +186,16 @@ describe('privacy claim', () => {
   it('the media route never shells out', () => {
     const route = read(join(APP, 'api', 'media', 'scrape', 'route.ts'));
     expect(route).not.toMatch(/child_process|exec\(|spawn\(/);
+  });
+});
+
+describe('blog images', () => {
+  // The site promises no third-party requests. A remote cover image (Unsplash)
+  // was being preloaded on every tool page through link prefetching.
+  it('self-hosts every cover image', () => {
+    for (const post of getAllPosts()) {
+      expect(post.coverImage, post.slug).toMatch(/^\/blog\//);
+      expect(existsSync(join(process.cwd(), 'public', post.coverImage)), post.coverImage).toBe(true);
+    }
   });
 });

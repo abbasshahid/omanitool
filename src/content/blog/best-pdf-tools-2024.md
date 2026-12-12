@@ -1,7 +1,7 @@
 ---
 title: "The 10 Best Free PDF Tools Every Student Needs in 2024"
 excerpt: "Discover the ultimate suite of free online PDF utilities that will save you hours of formatting, converting, and studying. No subscriptions required."
-coverImage: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=1200&q=80"
+coverImage: "/blog/best-pdf-tools-2024.jpg"
 date: "2024-03-20T08:00:00.000Z"
 author: "OmniTool Editorial"
 ---

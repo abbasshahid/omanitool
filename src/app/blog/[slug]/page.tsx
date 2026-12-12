@@ -6,6 +6,9 @@ import AdSlot from '@/components/ads/AdSlot';
 import type { Metadata } from 'next';
 import { constructMetadata, ORGANIZATION_ID, SITE_URL } from '@/lib/seo';
 
+/** Covers are self-hosted under /public/blog so readers' browsers never contact a third party. */
+const absoluteUrl = (path: string) => (path.startsWith('/') ? `${SITE_URL}${path}` : path);
+
 // Generate dynamic metadata for SEO including Open Graph tags
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> },
@@ -31,9 +34,9 @@ export async function generateMetadata(
       authors: [post.author],
       images: [
         {
-          url: post.coverImage,
+          url: absoluteUrl(post.coverImage),
           width: 1200,
-          height: 630,
+          height: 800,
           alt: post.title,
         },
       ],
@@ -42,7 +45,7 @@ export async function generateMetadata(
       card: 'summary_large_image',
       title: post.title,
       description: post.excerpt,
-      images: [post.coverImage],
+      images: [absoluteUrl(post.coverImage)],
     },
   };
 }
@@ -68,7 +71,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.title,
-    image: [post.coverImage],
+    image: [absoluteUrl(post.coverImage)],
     datePublished: post.date,
     dateModified: post.date,
     author: [{
